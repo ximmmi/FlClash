@@ -17,6 +17,7 @@ import 'constant.dart';
 import 'keyboard.dart';
 import 'l10n_labels.dart';
 import 'num.dart';
+import 'print.dart';
 import 'provider_reader.dart';
 import 'string.dart';
 import 'system.dart';
@@ -52,6 +53,9 @@ class AppTray implements TrayPort {
   String get _trayIconSuffix {
     return isWindows ? 'ico' : 'png';
   }
+
+  @override
+  bool get listsGroups => _supportsPanel;
 
   bool _isTemplate(bool monochrome) => isMacOS && monochrome;
 
@@ -106,7 +110,7 @@ class AppTray implements TrayPort {
     if (_isShutDown) {
       return;
     }
-    await Tray.instance.show(
+    final imageMissing = await Tray.instance.show(
       TraySpec(
         icon: TrayIcon.asset(
           getTrayIcon(
@@ -124,6 +128,12 @@ class AppTray implements TrayPort {
         menu: _buildMenu(trayState: trayState, read: read),
       ),
     );
+    if (imageMissing != null) {
+      commonPrint.log(
+        'Tray shown without its icon image: $imageMissing',
+        logLevel: LogLevel.error,
+      );
+    }
     await updateTitle(showTrayTitle: trayState.showTrayTitle, traffic: traffic);
     await updatePanel(trayState: trayState, read: read);
   }
@@ -270,16 +280,20 @@ class AppTray implements TrayPort {
     final pendingTests = read(pendingDelayTestsProvider);
     final testingGroups = read(delayTestingGroupsProvider);
     final allGroups = read(groupsProvider);
+    final selectedMap = read(selectedMapProvider);
     final defaultTestUrl = read(patchClashConfigProvider).testUrl;
     return [
       for (final group in trayState.groups)
         _buildPanelGroup(
           group,
-          selectedName: read(selectedProxyNameProvider(group.name)) ?? '',
-          groupDelays: delays[group.name] ?? const {},
+          selectedName:
+              trayState.selectedNames[group.name] ??
+              read(selectedProxyNameProvider(group.name)) ??
+              '',
+          groupDelays: delays.of(group.name),
           groupTestUrl: group.testUrl.takeFirstValid([defaultTestUrl]),
           allGroups: allGroups,
-          selectedMap: trayState.selectedMap,
+          selectedMap: selectedMap,
           pendingTests: pendingTests,
           isGroupTesting: testingGroups.contains(group.name),
         ),

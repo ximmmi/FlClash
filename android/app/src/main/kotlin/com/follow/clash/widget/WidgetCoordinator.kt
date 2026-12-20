@@ -10,7 +10,6 @@ import android.content.res.Configuration
 import android.os.PowerManager
 import androidx.core.content.getSystemService
 import com.follow.clash.RunState
-import com.follow.clash.ServiceController
 import com.follow.clash.ServiceState
 import com.follow.clash.common.GlobalState
 import com.follow.clash.common.receiveBroadcastFlow
@@ -28,14 +27,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -76,6 +80,8 @@ internal interface WidgetCoordinatorHost {
     fun onWidgetsActiveChanged(active: Boolean)
 
     fun onWidgetsDeleted(widgetIds: IntArray) = Unit
+
+    fun onTrafficObservationChanged(observing: Boolean) = Unit
 }
 
 internal class WidgetCoordinatorEngine(
@@ -112,25 +118,39 @@ internal class WidgetCoordinatorEngine(
                         host.renderAll(runState, snapshot, ZERO_TRAFFIC, emptyList(), 0L)
                         return@collectLatest
                     }
-                    val current = if (screenOn) recordSample(host.readTraffic()) else ZERO_TRAFFIC
-                    host.renderAll(
-                        runState,
-                        snapshot,
-                        current,
-                        copyHistory(),
-                        host.readStartedAtMillis(),
-                    )
-                    if (!screenOn) return@collectLatest
-                    while (true) {
-                        delay(pollIntervalMillis)
-                        val sample = recordSample(host.readTraffic())
+                    if (!screenOn) {
                         host.renderAll(
                             runState,
                             snapshot,
-                            sample,
+                            ZERO_TRAFFIC,
                             copyHistory(),
                             host.readStartedAtMillis(),
                         )
+                        return@collectLatest
+                    }
+                    host.onTrafficObservationChanged(true)
+                    try {
+                        val current = recordSample(host.readTraffic())
+                        host.renderAll(
+                            runState,
+                            snapshot,
+                            current,
+                            copyHistory(),
+                            host.readStartedAtMillis(),
+                        )
+                        while (true) {
+                            delay(pollIntervalMillis)
+                            val sample = recordSample(host.readTraffic())
+                            host.renderAll(
+                                runState,
+                                snapshot,
+                                sample,
+                                copyHistory(),
+                                host.readStartedAtMillis(),
+                            )
+                        }
+                    } finally {
+                        host.onTrafficObservationChanged(false)
                     }
                 }
             }
@@ -390,7 +410,7 @@ object WidgetCoordinator {
             val appContext = context.applicationContext
             registerConfigCallbacks(appContext)
             val store = WidgetStore(SharedPrefsWidgetStorage(appContext), gson)
-            val host = AndroidWidgetCoordinatorHost(appContext, pluginRef, gson)
+            val host = AndroidWidgetCoordinatorHost(appContext, pluginRef)
             WidgetCoordinatorEngine(host, store, scope).also { created ->
                 engine = created
                 created.start()
@@ -424,12 +444,20 @@ object WidgetCoordinator {
         )
 }
 
+private class TrafficWatchLost : Exception()
+
+@OptIn(ExperimentalCoroutinesApi::class)
 private class AndroidWidgetCoordinatorHost(
     private val context: Context,
     private val pluginRef: AtomicReference<WidgetPlugin?>,
-    private val gson: Gson,
 ) : WidgetCoordinatorHost {
     private val cachedOptions = ConcurrentHashMap<Int, WidgetOptionsSnapshot>()
+    private val trafficScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val trafficLock = Any()
+
+    @Volatile
+    private var latestTraffic: Traffic = WidgetCoordinatorEngine.ZERO_TRAFFIC
+    private var trafficJob: Job? = null
 
     override val runState: StateFlow<RunState>
         get() = ServiceState.runState
@@ -453,12 +481,28 @@ private class AndroidWidgetCoordinatorHost(
         }
     }
 
-    override fun readTraffic(): Traffic = runCatching {
-        val onlyProxy = ServiceConfig.notificationParams.value.onlyStatisticsProxy
-        gson.fromJson(Core.getTraffic(onlyProxy), Traffic::class.java)
-    }.getOrNull() ?: WidgetCoordinatorEngine.ZERO_TRAFFIC
+    override fun onTrafficObservationChanged(observing: Boolean) {
+        synchronized(trafficLock) {
+            if (!observing) {
+                trafficJob?.cancel()
+                trafficJob = null
+                latestTraffic = WidgetCoordinatorEngine.ZERO_TRAFFIC
+                return
+            }
+            if (trafficJob?.isActive == true) return
+            trafficJob = trafficScope.launch {
+                ServiceConfig.notificationParams
+                    .map { it.onlyStatisticsProxy }
+                    .distinctUntilChanged()
+                    .flatMapLatest(::trafficFlow)
+                    .collect { sample -> latestTraffic = sample }
+            }
+        }
+    }
 
-    override fun readStartedAtMillis(): Long = ServiceController.runtime?.startedAtMillis ?: 0L
+    override fun readTraffic(): Traffic = latestTraffic
+
+    override fun readStartedAtMillis(): Long = ServiceState.machine.runtime?.startedAtMillis ?: 0L
 
     override fun fallbackSnapshot(): WidgetSnapshot {
         val shared = runCatching { (context as? Application)?.sharedState }.getOrNull()
@@ -531,6 +575,20 @@ private class AndroidWidgetCoordinatorHost(
         }
     }
 
+    private fun trafficFlow(onlyProxy: Boolean): Flow<Traffic> =
+        callbackFlow {
+            val watch = Core.watchTraffic(onlyProxy, { close(TrafficWatchLost()) }) { up, down ->
+                trySend(Traffic(up = up, down = down))
+            }
+            awaitClose { watch.close() }
+        }.retryWhen { error, _ ->
+            if (error !is TrafficWatchLost) {
+                GlobalState.log("Unable to watch widget traffic: $error")
+            }
+            delay(TRAFFIC_REOPEN_DELAY_MILLIS)
+            true
+        }
+
     private fun resolveOptions(
         manager: AppWidgetManager,
         widgetId: Int,
@@ -552,6 +610,8 @@ private class AndroidWidgetCoordinatorHost(
         context.getSystemService<PowerManager>()?.isInteractive ?: true
 
     private companion object {
+        const val TRAFFIC_REOPEN_DELAY_MILLIS = 1_000L
+
         val PROVIDERS = listOf(
             WidgetKind.COMPACT_2X2 to WidgetProvider::class.java,
             WidgetKind.WIDE_4X2 to WidgetProviderWide::class.java,

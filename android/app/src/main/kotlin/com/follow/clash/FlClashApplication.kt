@@ -13,6 +13,7 @@ class FlClashApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        UsageCollector.launch()
         runCatching { WidgetCoordinator.install(this) }
     }
 }

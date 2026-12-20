@@ -16,7 +16,6 @@ Widget? _childOf(Widget widget) {
     HotKeyManager(:final child) => child,
     ProxyManager(:final child) => child,
     AndroidManager(:final child) => child,
-    TileManager(:final child) => child,
     WidgetManager(:final child) => child,
     AppStateManager(:final child) => child,
     CoreManager(:final child) => child,
@@ -78,7 +77,6 @@ void main() {
       LocaleManager,
       ThemeManager,
       AndroidManager,
-      TileManager,
       WidgetManager,
       AppStateManager,
       CoreManager,
@@ -112,7 +110,6 @@ void main() {
       isNot(
         anyOf(
           contains(AndroidManager),
-          contains(TileManager),
           contains(WidgetManager),
           contains(VpnManager),
         ),

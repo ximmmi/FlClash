@@ -27,9 +27,6 @@ class RecordFilterController<T> extends ValueNotifier<RecordFilterState> {
   // Apart from [value] so a list refresh, which only moves [options] when a
   // value comes or goes, leaves the bar and its chips alone.
   final options = ValueNotifier<RecordFacetOptions>(const {});
-  List<T>? _filteredSource;
-  List<RecordFilter>? _filteredBy;
-  List<T> _filtered = const [];
 
   RecordFilterController({required this.facets})
     : super(const RecordFilterState());
@@ -56,6 +53,8 @@ class RecordFilterController<T> extends ValueNotifier<RecordFilterState> {
   void toggle(RecordFilter filter) {
     filters.contains(filter) ? remove(filter) : add(filter);
   }
+
+  void replaceAll(List<RecordFilter> filters) => _setFilters(filters);
 
   ValueListenable<List<ScaffoldKeyword>> get keywords => _keywords;
 
@@ -98,20 +97,8 @@ class RecordFilterController<T> extends ValueNotifier<RecordFilterState> {
     }
   }
 
-  List<T> apply(List<T> items) {
-    if (!isFiltering) {
-      _filteredSource = null;
-      _filteredBy = null;
-      _filtered = const [];
-      return items;
-    }
-    if (identical(_filteredSource, items) && identical(_filteredBy, filters)) {
-      return _filtered;
-    }
-    _filteredSource = items;
-    _filteredBy = filters;
-    return _filtered = items.whereFilters(facets, filters).toList();
-  }
+  List<T> apply(List<T> items) =>
+      isFiltering ? items.whereFilters(facets, filters).toList() : items;
 
   List<PopupMenuItem> optionMenuItems() {
     final options = this.options.value;

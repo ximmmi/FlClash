@@ -155,6 +155,21 @@ class $ProfilesTable extends Profiles
       'CHECK ("auto_update" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _trustInboundsMeta = const VerificationMeta(
+    'trustInbounds',
+  );
+  @override
+  late final GeneratedColumn<bool> trustInbounds = GeneratedColumn<bool>(
+    'trust_inbounds',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("trust_inbounds" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
   selectedMap = GeneratedColumn<String>(
@@ -207,6 +222,7 @@ class $ProfilesTable extends Profiles
     autoUpdateDurationMillis,
     subscriptionInfo,
     autoUpdate,
+    trustInbounds,
     selectedMap,
     unfoldSet,
     order,
@@ -312,6 +328,15 @@ class $ProfilesTable extends Profiles
     } else if (isInserting) {
       context.missing(_autoUpdateMeta);
     }
+    if (data.containsKey('trust_inbounds')) {
+      context.handle(
+        _trustInboundsMeta,
+        trustInbounds.isAcceptableOrUnknown(
+          data['trust_inbounds']!,
+          _trustInboundsMeta,
+        ),
+      );
+    }
     if (data.containsKey('order')) {
       context.handle(
         _orderMeta,
@@ -389,6 +414,10 @@ class $ProfilesTable extends Profiles
         DriftSqlType.bool,
         data['${effectivePrefix}auto_update'],
       )!,
+      trustInbounds: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}trust_inbounds'],
+      )!,
       selectedMap: $ProfilesTable.$converterselectedMap.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -454,6 +483,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
   final int autoUpdateDurationMillis;
   final SubscriptionInfo? subscriptionInfo;
   final bool autoUpdate;
+  final bool trustInbounds;
   final Map<String, String> selectedMap;
   final Set<String> unfoldSet;
   final int? order;
@@ -473,6 +503,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     required this.autoUpdateDurationMillis,
     this.subscriptionInfo,
     required this.autoUpdate,
+    required this.trustInbounds,
     required this.selectedMap,
     required this.unfoldSet,
     this.order,
@@ -517,6 +548,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       );
     }
     map['auto_update'] = Variable<bool>(autoUpdate);
+    map['trust_inbounds'] = Variable<bool>(trustInbounds);
     {
       map['selected_map'] = Variable<String>(
         $ProfilesTable.$converterselectedMap.toSql(selectedMap),
@@ -568,6 +600,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ? const Value.absent()
           : Value(subscriptionInfo),
       autoUpdate: Value(autoUpdate),
+      trustInbounds: Value(trustInbounds),
       selectedMap: Value(selectedMap),
       unfoldSet: Value(unfoldSet),
       order: order == null && nullToAbsent
@@ -607,6 +640,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
         json['subscriptionInfo'],
       ),
       autoUpdate: serializer.fromJson<bool>(json['autoUpdate']),
+      trustInbounds: serializer.fromJson<bool>(json['trustInbounds']),
       selectedMap: serializer.fromJson<Map<String, String>>(
         json['selectedMap'],
       ),
@@ -639,6 +673,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
         subscriptionInfo,
       ),
       'autoUpdate': serializer.toJson<bool>(autoUpdate),
+      'trustInbounds': serializer.toJson<bool>(trustInbounds),
       'selectedMap': serializer.toJson<Map<String, String>>(selectedMap),
       'unfoldSet': serializer.toJson<Set<String>>(unfoldSet),
       'order': serializer.toJson<int?>(order),
@@ -661,6 +696,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     int? autoUpdateDurationMillis,
     Value<SubscriptionInfo?> subscriptionInfo = const Value.absent(),
     bool? autoUpdate,
+    bool? trustInbounds,
     Map<String, String>? selectedMap,
     Set<String>? unfoldSet,
     Value<int?> order = const Value.absent(),
@@ -687,6 +723,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
         ? subscriptionInfo.value
         : this.subscriptionInfo,
     autoUpdate: autoUpdate ?? this.autoUpdate,
+    trustInbounds: trustInbounds ?? this.trustInbounds,
     selectedMap: selectedMap ?? this.selectedMap,
     unfoldSet: unfoldSet ?? this.unfoldSet,
     order: order.present ? order.value : this.order,
@@ -726,6 +763,9 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
       autoUpdate: data.autoUpdate.present
           ? data.autoUpdate.value
           : this.autoUpdate,
+      trustInbounds: data.trustInbounds.present
+          ? data.trustInbounds.value
+          : this.trustInbounds,
       selectedMap: data.selectedMap.present
           ? data.selectedMap.value
           : this.selectedMap,
@@ -752,6 +792,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           ..write('autoUpdateDurationMillis: $autoUpdateDurationMillis, ')
           ..write('subscriptionInfo: $subscriptionInfo, ')
           ..write('autoUpdate: $autoUpdate, ')
+          ..write('trustInbounds: $trustInbounds, ')
           ..write('selectedMap: $selectedMap, ')
           ..write('unfoldSet: $unfoldSet, ')
           ..write('order: $order, ')
@@ -776,6 +817,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
     autoUpdateDurationMillis,
     subscriptionInfo,
     autoUpdate,
+    trustInbounds,
     selectedMap,
     unfoldSet,
     order,
@@ -799,6 +841,7 @@ class RawProfile extends DataClass implements Insertable<RawProfile> {
           other.autoUpdateDurationMillis == this.autoUpdateDurationMillis &&
           other.subscriptionInfo == this.subscriptionInfo &&
           other.autoUpdate == this.autoUpdate &&
+          other.trustInbounds == this.trustInbounds &&
           other.selectedMap == this.selectedMap &&
           other.unfoldSet == this.unfoldSet &&
           other.order == this.order &&
@@ -820,6 +863,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
   final Value<int> autoUpdateDurationMillis;
   final Value<SubscriptionInfo?> subscriptionInfo;
   final Value<bool> autoUpdate;
+  final Value<bool> trustInbounds;
   final Value<Map<String, String>> selectedMap;
   final Value<Set<String>> unfoldSet;
   final Value<int?> order;
@@ -839,6 +883,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     this.autoUpdateDurationMillis = const Value.absent(),
     this.subscriptionInfo = const Value.absent(),
     this.autoUpdate = const Value.absent(),
+    this.trustInbounds = const Value.absent(),
     this.selectedMap = const Value.absent(),
     this.unfoldSet = const Value.absent(),
     this.order = const Value.absent(),
@@ -859,6 +904,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     required int autoUpdateDurationMillis,
     this.subscriptionInfo = const Value.absent(),
     required bool autoUpdate,
+    this.trustInbounds = const Value.absent(),
     required Map<String, String> selectedMap,
     required Set<String> unfoldSet,
     this.order = const Value.absent(),
@@ -886,6 +932,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Expression<int>? autoUpdateDurationMillis,
     Expression<String>? subscriptionInfo,
     Expression<bool>? autoUpdate,
+    Expression<bool>? trustInbounds,
     Expression<String>? selectedMap,
     Expression<String>? unfoldSet,
     Expression<int>? order,
@@ -907,6 +954,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
         'auto_update_duration_millis': autoUpdateDurationMillis,
       if (subscriptionInfo != null) 'subscription_info': subscriptionInfo,
       if (autoUpdate != null) 'auto_update': autoUpdate,
+      if (trustInbounds != null) 'trust_inbounds': trustInbounds,
       if (selectedMap != null) 'selected_map': selectedMap,
       if (unfoldSet != null) 'unfold_set': unfoldSet,
       if (order != null) 'order': order,
@@ -929,6 +977,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     Value<int>? autoUpdateDurationMillis,
     Value<SubscriptionInfo?>? subscriptionInfo,
     Value<bool>? autoUpdate,
+    Value<bool>? trustInbounds,
     Value<Map<String, String>>? selectedMap,
     Value<Set<String>>? unfoldSet,
     Value<int?>? order,
@@ -950,6 +999,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
           autoUpdateDurationMillis ?? this.autoUpdateDurationMillis,
       subscriptionInfo: subscriptionInfo ?? this.subscriptionInfo,
       autoUpdate: autoUpdate ?? this.autoUpdate,
+      trustInbounds: trustInbounds ?? this.trustInbounds,
       selectedMap: selectedMap ?? this.selectedMap,
       unfoldSet: unfoldSet ?? this.unfoldSet,
       order: order ?? this.order,
@@ -1010,6 +1060,9 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
     if (autoUpdate.present) {
       map['auto_update'] = Variable<bool>(autoUpdate.value);
     }
+    if (trustInbounds.present) {
+      map['trust_inbounds'] = Variable<bool>(trustInbounds.value);
+    }
     if (selectedMap.present) {
       map['selected_map'] = Variable<String>(
         $ProfilesTable.$converterselectedMap.toSql(selectedMap.value),
@@ -1048,6 +1101,7 @@ class ProfilesCompanion extends UpdateCompanion<RawProfile> {
           ..write('autoUpdateDurationMillis: $autoUpdateDurationMillis, ')
           ..write('subscriptionInfo: $subscriptionInfo, ')
           ..write('autoUpdate: $autoUpdate, ')
+          ..write('trustInbounds: $trustInbounds, ')
           ..write('selectedMap: $selectedMap, ')
           ..write('unfoldSet: $unfoldSet, ')
           ..write('order: $order, ')
@@ -5453,1157 +5507,6 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
   }
 }
 
-class $AppTrafficRecordsTable extends AppTrafficRecords
-    with TableInfo<$AppTrafficRecordsTable, AppTrafficRecord> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $AppTrafficRecordsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _dayMeta = const VerificationMeta('day');
-  @override
-  late final GeneratedColumn<int> day = GeneratedColumn<int>(
-    'day',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _profileIdMeta = const VerificationMeta(
-    'profileId',
-  );
-  @override
-  late final GeneratedColumn<int> profileId = GeneratedColumn<int>(
-    'profile_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _profileLabelMeta = const VerificationMeta(
-    'profileLabel',
-  );
-  @override
-  late final GeneratedColumn<String> profileLabel = GeneratedColumn<String>(
-    'profile_label',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _applicationIdMeta = const VerificationMeta(
-    'applicationId',
-  );
-  @override
-  late final GeneratedColumn<String> applicationId = GeneratedColumn<String>(
-    'application_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _applicationLabelMeta = const VerificationMeta(
-    'applicationLabel',
-  );
-  @override
-  late final GeneratedColumn<String> applicationLabel = GeneratedColumn<String>(
-    'application_label',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _processPathMeta = const VerificationMeta(
-    'processPath',
-  );
-  @override
-  late final GeneratedColumn<String> processPath = GeneratedColumn<String>(
-    'process_path',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _proxyMeta = const VerificationMeta('proxy');
-  @override
-  late final GeneratedColumn<String> proxy = GeneratedColumn<String>(
-    'proxy',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _providerMeta = const VerificationMeta(
-    'provider',
-  );
-  @override
-  late final GeneratedColumn<String> provider = GeneratedColumn<String>(
-    'provider',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _uploadMeta = const VerificationMeta('upload');
-  @override
-  late final GeneratedColumn<int> upload = GeneratedColumn<int>(
-    'upload',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _downloadMeta = const VerificationMeta(
-    'download',
-  );
-  @override
-  late final GeneratedColumn<int> download = GeneratedColumn<int>(
-    'download',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    day,
-    profileId,
-    profileLabel,
-    applicationId,
-    applicationLabel,
-    processPath,
-    proxy,
-    provider,
-    upload,
-    download,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'app_traffic_records';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<AppTrafficRecord> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('day')) {
-      context.handle(
-        _dayMeta,
-        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dayMeta);
-    }
-    if (data.containsKey('profile_id')) {
-      context.handle(
-        _profileIdMeta,
-        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_profileIdMeta);
-    }
-    if (data.containsKey('profile_label')) {
-      context.handle(
-        _profileLabelMeta,
-        profileLabel.isAcceptableOrUnknown(
-          data['profile_label']!,
-          _profileLabelMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_profileLabelMeta);
-    }
-    if (data.containsKey('application_id')) {
-      context.handle(
-        _applicationIdMeta,
-        applicationId.isAcceptableOrUnknown(
-          data['application_id']!,
-          _applicationIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_applicationIdMeta);
-    }
-    if (data.containsKey('application_label')) {
-      context.handle(
-        _applicationLabelMeta,
-        applicationLabel.isAcceptableOrUnknown(
-          data['application_label']!,
-          _applicationLabelMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_applicationLabelMeta);
-    }
-    if (data.containsKey('process_path')) {
-      context.handle(
-        _processPathMeta,
-        processPath.isAcceptableOrUnknown(
-          data['process_path']!,
-          _processPathMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_processPathMeta);
-    }
-    if (data.containsKey('proxy')) {
-      context.handle(
-        _proxyMeta,
-        proxy.isAcceptableOrUnknown(data['proxy']!, _proxyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_proxyMeta);
-    }
-    if (data.containsKey('provider')) {
-      context.handle(
-        _providerMeta,
-        provider.isAcceptableOrUnknown(data['provider']!, _providerMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_providerMeta);
-    }
-    if (data.containsKey('upload')) {
-      context.handle(
-        _uploadMeta,
-        upload.isAcceptableOrUnknown(data['upload']!, _uploadMeta),
-      );
-    }
-    if (data.containsKey('download')) {
-      context.handle(
-        _downloadMeta,
-        download.isAcceptableOrUnknown(data['download']!, _downloadMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {
-    day,
-    profileId,
-    applicationId,
-    proxy,
-    provider,
-  };
-  @override
-  AppTrafficRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AppTrafficRecord(
-      day: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}day'],
-      )!,
-      profileId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}profile_id'],
-      )!,
-      profileLabel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}profile_label'],
-      )!,
-      applicationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}application_id'],
-      )!,
-      applicationLabel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}application_label'],
-      )!,
-      processPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}process_path'],
-      )!,
-      proxy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}proxy'],
-      )!,
-      provider: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}provider'],
-      )!,
-      upload: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}upload'],
-      )!,
-      download: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}download'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $AppTrafficRecordsTable createAlias(String alias) {
-    return $AppTrafficRecordsTable(attachedDatabase, alias);
-  }
-}
-
-class AppTrafficRecord extends DataClass
-    implements Insertable<AppTrafficRecord> {
-  final int day;
-  final int profileId;
-  final String profileLabel;
-  final String applicationId;
-  final String applicationLabel;
-  final String processPath;
-  final String proxy;
-  final String provider;
-  final int upload;
-  final int download;
-  final int updatedAt;
-  const AppTrafficRecord({
-    required this.day,
-    required this.profileId,
-    required this.profileLabel,
-    required this.applicationId,
-    required this.applicationLabel,
-    required this.processPath,
-    required this.proxy,
-    required this.provider,
-    required this.upload,
-    required this.download,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['day'] = Variable<int>(day);
-    map['profile_id'] = Variable<int>(profileId);
-    map['profile_label'] = Variable<String>(profileLabel);
-    map['application_id'] = Variable<String>(applicationId);
-    map['application_label'] = Variable<String>(applicationLabel);
-    map['process_path'] = Variable<String>(processPath);
-    map['proxy'] = Variable<String>(proxy);
-    map['provider'] = Variable<String>(provider);
-    map['upload'] = Variable<int>(upload);
-    map['download'] = Variable<int>(download);
-    map['updated_at'] = Variable<int>(updatedAt);
-    return map;
-  }
-
-  AppTrafficRecordsCompanion toCompanion(bool nullToAbsent) {
-    return AppTrafficRecordsCompanion(
-      day: Value(day),
-      profileId: Value(profileId),
-      profileLabel: Value(profileLabel),
-      applicationId: Value(applicationId),
-      applicationLabel: Value(applicationLabel),
-      processPath: Value(processPath),
-      proxy: Value(proxy),
-      provider: Value(provider),
-      upload: Value(upload),
-      download: Value(download),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory AppTrafficRecord.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AppTrafficRecord(
-      day: serializer.fromJson<int>(json['day']),
-      profileId: serializer.fromJson<int>(json['profileId']),
-      profileLabel: serializer.fromJson<String>(json['profileLabel']),
-      applicationId: serializer.fromJson<String>(json['applicationId']),
-      applicationLabel: serializer.fromJson<String>(json['applicationLabel']),
-      processPath: serializer.fromJson<String>(json['processPath']),
-      proxy: serializer.fromJson<String>(json['proxy']),
-      provider: serializer.fromJson<String>(json['provider']),
-      upload: serializer.fromJson<int>(json['upload']),
-      download: serializer.fromJson<int>(json['download']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'day': serializer.toJson<int>(day),
-      'profileId': serializer.toJson<int>(profileId),
-      'profileLabel': serializer.toJson<String>(profileLabel),
-      'applicationId': serializer.toJson<String>(applicationId),
-      'applicationLabel': serializer.toJson<String>(applicationLabel),
-      'processPath': serializer.toJson<String>(processPath),
-      'proxy': serializer.toJson<String>(proxy),
-      'provider': serializer.toJson<String>(provider),
-      'upload': serializer.toJson<int>(upload),
-      'download': serializer.toJson<int>(download),
-      'updatedAt': serializer.toJson<int>(updatedAt),
-    };
-  }
-
-  AppTrafficRecord copyWith({
-    int? day,
-    int? profileId,
-    String? profileLabel,
-    String? applicationId,
-    String? applicationLabel,
-    String? processPath,
-    String? proxy,
-    String? provider,
-    int? upload,
-    int? download,
-    int? updatedAt,
-  }) => AppTrafficRecord(
-    day: day ?? this.day,
-    profileId: profileId ?? this.profileId,
-    profileLabel: profileLabel ?? this.profileLabel,
-    applicationId: applicationId ?? this.applicationId,
-    applicationLabel: applicationLabel ?? this.applicationLabel,
-    processPath: processPath ?? this.processPath,
-    proxy: proxy ?? this.proxy,
-    provider: provider ?? this.provider,
-    upload: upload ?? this.upload,
-    download: download ?? this.download,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  AppTrafficRecord copyWithCompanion(AppTrafficRecordsCompanion data) {
-    return AppTrafficRecord(
-      day: data.day.present ? data.day.value : this.day,
-      profileId: data.profileId.present ? data.profileId.value : this.profileId,
-      profileLabel: data.profileLabel.present
-          ? data.profileLabel.value
-          : this.profileLabel,
-      applicationId: data.applicationId.present
-          ? data.applicationId.value
-          : this.applicationId,
-      applicationLabel: data.applicationLabel.present
-          ? data.applicationLabel.value
-          : this.applicationLabel,
-      processPath: data.processPath.present
-          ? data.processPath.value
-          : this.processPath,
-      proxy: data.proxy.present ? data.proxy.value : this.proxy,
-      provider: data.provider.present ? data.provider.value : this.provider,
-      upload: data.upload.present ? data.upload.value : this.upload,
-      download: data.download.present ? data.download.value : this.download,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AppTrafficRecord(')
-          ..write('day: $day, ')
-          ..write('profileId: $profileId, ')
-          ..write('profileLabel: $profileLabel, ')
-          ..write('applicationId: $applicationId, ')
-          ..write('applicationLabel: $applicationLabel, ')
-          ..write('processPath: $processPath, ')
-          ..write('proxy: $proxy, ')
-          ..write('provider: $provider, ')
-          ..write('upload: $upload, ')
-          ..write('download: $download, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    day,
-    profileId,
-    profileLabel,
-    applicationId,
-    applicationLabel,
-    processPath,
-    proxy,
-    provider,
-    upload,
-    download,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is AppTrafficRecord &&
-          other.day == this.day &&
-          other.profileId == this.profileId &&
-          other.profileLabel == this.profileLabel &&
-          other.applicationId == this.applicationId &&
-          other.applicationLabel == this.applicationLabel &&
-          other.processPath == this.processPath &&
-          other.proxy == this.proxy &&
-          other.provider == this.provider &&
-          other.upload == this.upload &&
-          other.download == this.download &&
-          other.updatedAt == this.updatedAt);
-}
-
-class AppTrafficRecordsCompanion extends UpdateCompanion<AppTrafficRecord> {
-  final Value<int> day;
-  final Value<int> profileId;
-  final Value<String> profileLabel;
-  final Value<String> applicationId;
-  final Value<String> applicationLabel;
-  final Value<String> processPath;
-  final Value<String> proxy;
-  final Value<String> provider;
-  final Value<int> upload;
-  final Value<int> download;
-  final Value<int> updatedAt;
-  final Value<int> rowid;
-  const AppTrafficRecordsCompanion({
-    this.day = const Value.absent(),
-    this.profileId = const Value.absent(),
-    this.profileLabel = const Value.absent(),
-    this.applicationId = const Value.absent(),
-    this.applicationLabel = const Value.absent(),
-    this.processPath = const Value.absent(),
-    this.proxy = const Value.absent(),
-    this.provider = const Value.absent(),
-    this.upload = const Value.absent(),
-    this.download = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  AppTrafficRecordsCompanion.insert({
-    required int day,
-    required int profileId,
-    required String profileLabel,
-    required String applicationId,
-    required String applicationLabel,
-    required String processPath,
-    required String proxy,
-    required String provider,
-    this.upload = const Value.absent(),
-    this.download = const Value.absent(),
-    required int updatedAt,
-    this.rowid = const Value.absent(),
-  }) : day = Value(day),
-       profileId = Value(profileId),
-       profileLabel = Value(profileLabel),
-       applicationId = Value(applicationId),
-       applicationLabel = Value(applicationLabel),
-       processPath = Value(processPath),
-       proxy = Value(proxy),
-       provider = Value(provider),
-       updatedAt = Value(updatedAt);
-  static Insertable<AppTrafficRecord> custom({
-    Expression<int>? day,
-    Expression<int>? profileId,
-    Expression<String>? profileLabel,
-    Expression<String>? applicationId,
-    Expression<String>? applicationLabel,
-    Expression<String>? processPath,
-    Expression<String>? proxy,
-    Expression<String>? provider,
-    Expression<int>? upload,
-    Expression<int>? download,
-    Expression<int>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (day != null) 'day': day,
-      if (profileId != null) 'profile_id': profileId,
-      if (profileLabel != null) 'profile_label': profileLabel,
-      if (applicationId != null) 'application_id': applicationId,
-      if (applicationLabel != null) 'application_label': applicationLabel,
-      if (processPath != null) 'process_path': processPath,
-      if (proxy != null) 'proxy': proxy,
-      if (provider != null) 'provider': provider,
-      if (upload != null) 'upload': upload,
-      if (download != null) 'download': download,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  AppTrafficRecordsCompanion copyWith({
-    Value<int>? day,
-    Value<int>? profileId,
-    Value<String>? profileLabel,
-    Value<String>? applicationId,
-    Value<String>? applicationLabel,
-    Value<String>? processPath,
-    Value<String>? proxy,
-    Value<String>? provider,
-    Value<int>? upload,
-    Value<int>? download,
-    Value<int>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return AppTrafficRecordsCompanion(
-      day: day ?? this.day,
-      profileId: profileId ?? this.profileId,
-      profileLabel: profileLabel ?? this.profileLabel,
-      applicationId: applicationId ?? this.applicationId,
-      applicationLabel: applicationLabel ?? this.applicationLabel,
-      processPath: processPath ?? this.processPath,
-      proxy: proxy ?? this.proxy,
-      provider: provider ?? this.provider,
-      upload: upload ?? this.upload,
-      download: download ?? this.download,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (day.present) {
-      map['day'] = Variable<int>(day.value);
-    }
-    if (profileId.present) {
-      map['profile_id'] = Variable<int>(profileId.value);
-    }
-    if (profileLabel.present) {
-      map['profile_label'] = Variable<String>(profileLabel.value);
-    }
-    if (applicationId.present) {
-      map['application_id'] = Variable<String>(applicationId.value);
-    }
-    if (applicationLabel.present) {
-      map['application_label'] = Variable<String>(applicationLabel.value);
-    }
-    if (processPath.present) {
-      map['process_path'] = Variable<String>(processPath.value);
-    }
-    if (proxy.present) {
-      map['proxy'] = Variable<String>(proxy.value);
-    }
-    if (provider.present) {
-      map['provider'] = Variable<String>(provider.value);
-    }
-    if (upload.present) {
-      map['upload'] = Variable<int>(upload.value);
-    }
-    if (download.present) {
-      map['download'] = Variable<int>(download.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AppTrafficRecordsCompanion(')
-          ..write('day: $day, ')
-          ..write('profileId: $profileId, ')
-          ..write('profileLabel: $profileLabel, ')
-          ..write('applicationId: $applicationId, ')
-          ..write('applicationLabel: $applicationLabel, ')
-          ..write('processPath: $processPath, ')
-          ..write('proxy: $proxy, ')
-          ..write('provider: $provider, ')
-          ..write('upload: $upload, ')
-          ..write('download: $download, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $AppTrafficHoursTable extends AppTrafficHours
-    with TableInfo<$AppTrafficHoursTable, AppTrafficHour> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $AppTrafficHoursTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _dayMeta = const VerificationMeta('day');
-  @override
-  late final GeneratedColumn<int> day = GeneratedColumn<int>(
-    'day',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _profileIdMeta = const VerificationMeta(
-    'profileId',
-  );
-  @override
-  late final GeneratedColumn<int> profileId = GeneratedColumn<int>(
-    'profile_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _hourMeta = const VerificationMeta('hour');
-  @override
-  late final GeneratedColumn<int> hour = GeneratedColumn<int>(
-    'hour',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _applicationIdMeta = const VerificationMeta(
-    'applicationId',
-  );
-  @override
-  late final GeneratedColumn<String> applicationId = GeneratedColumn<String>(
-    'application_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _applicationLabelMeta = const VerificationMeta(
-    'applicationLabel',
-  );
-  @override
-  late final GeneratedColumn<String> applicationLabel = GeneratedColumn<String>(
-    'application_label',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _uploadMeta = const VerificationMeta('upload');
-  @override
-  late final GeneratedColumn<int> upload = GeneratedColumn<int>(
-    'upload',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _downloadMeta = const VerificationMeta(
-    'download',
-  );
-  @override
-  late final GeneratedColumn<int> download = GeneratedColumn<int>(
-    'download',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    day,
-    profileId,
-    hour,
-    applicationId,
-    applicationLabel,
-    upload,
-    download,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'app_traffic_hours_by_app';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<AppTrafficHour> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('day')) {
-      context.handle(
-        _dayMeta,
-        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dayMeta);
-    }
-    if (data.containsKey('profile_id')) {
-      context.handle(
-        _profileIdMeta,
-        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_profileIdMeta);
-    }
-    if (data.containsKey('hour')) {
-      context.handle(
-        _hourMeta,
-        hour.isAcceptableOrUnknown(data['hour']!, _hourMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_hourMeta);
-    }
-    if (data.containsKey('application_id')) {
-      context.handle(
-        _applicationIdMeta,
-        applicationId.isAcceptableOrUnknown(
-          data['application_id']!,
-          _applicationIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_applicationIdMeta);
-    }
-    if (data.containsKey('application_label')) {
-      context.handle(
-        _applicationLabelMeta,
-        applicationLabel.isAcceptableOrUnknown(
-          data['application_label']!,
-          _applicationLabelMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_applicationLabelMeta);
-    }
-    if (data.containsKey('upload')) {
-      context.handle(
-        _uploadMeta,
-        upload.isAcceptableOrUnknown(data['upload']!, _uploadMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_uploadMeta);
-    }
-    if (data.containsKey('download')) {
-      context.handle(
-        _downloadMeta,
-        download.isAcceptableOrUnknown(data['download']!, _downloadMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_downloadMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {day, profileId, hour, applicationId};
-  @override
-  AppTrafficHour map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AppTrafficHour(
-      day: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}day'],
-      )!,
-      profileId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}profile_id'],
-      )!,
-      hour: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}hour'],
-      )!,
-      applicationId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}application_id'],
-      )!,
-      applicationLabel: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}application_label'],
-      )!,
-      upload: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}upload'],
-      )!,
-      download: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}download'],
-      )!,
-    );
-  }
-
-  @override
-  $AppTrafficHoursTable createAlias(String alias) {
-    return $AppTrafficHoursTable(attachedDatabase, alias);
-  }
-}
-
-class AppTrafficHour extends DataClass implements Insertable<AppTrafficHour> {
-  final int day;
-  final int profileId;
-  final int hour;
-  final String applicationId;
-  final String applicationLabel;
-  final int upload;
-  final int download;
-  const AppTrafficHour({
-    required this.day,
-    required this.profileId,
-    required this.hour,
-    required this.applicationId,
-    required this.applicationLabel,
-    required this.upload,
-    required this.download,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['day'] = Variable<int>(day);
-    map['profile_id'] = Variable<int>(profileId);
-    map['hour'] = Variable<int>(hour);
-    map['application_id'] = Variable<String>(applicationId);
-    map['application_label'] = Variable<String>(applicationLabel);
-    map['upload'] = Variable<int>(upload);
-    map['download'] = Variable<int>(download);
-    return map;
-  }
-
-  AppTrafficHoursCompanion toCompanion(bool nullToAbsent) {
-    return AppTrafficHoursCompanion(
-      day: Value(day),
-      profileId: Value(profileId),
-      hour: Value(hour),
-      applicationId: Value(applicationId),
-      applicationLabel: Value(applicationLabel),
-      upload: Value(upload),
-      download: Value(download),
-    );
-  }
-
-  factory AppTrafficHour.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AppTrafficHour(
-      day: serializer.fromJson<int>(json['day']),
-      profileId: serializer.fromJson<int>(json['profileId']),
-      hour: serializer.fromJson<int>(json['hour']),
-      applicationId: serializer.fromJson<String>(json['applicationId']),
-      applicationLabel: serializer.fromJson<String>(json['applicationLabel']),
-      upload: serializer.fromJson<int>(json['upload']),
-      download: serializer.fromJson<int>(json['download']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'day': serializer.toJson<int>(day),
-      'profileId': serializer.toJson<int>(profileId),
-      'hour': serializer.toJson<int>(hour),
-      'applicationId': serializer.toJson<String>(applicationId),
-      'applicationLabel': serializer.toJson<String>(applicationLabel),
-      'upload': serializer.toJson<int>(upload),
-      'download': serializer.toJson<int>(download),
-    };
-  }
-
-  AppTrafficHour copyWith({
-    int? day,
-    int? profileId,
-    int? hour,
-    String? applicationId,
-    String? applicationLabel,
-    int? upload,
-    int? download,
-  }) => AppTrafficHour(
-    day: day ?? this.day,
-    profileId: profileId ?? this.profileId,
-    hour: hour ?? this.hour,
-    applicationId: applicationId ?? this.applicationId,
-    applicationLabel: applicationLabel ?? this.applicationLabel,
-    upload: upload ?? this.upload,
-    download: download ?? this.download,
-  );
-  AppTrafficHour copyWithCompanion(AppTrafficHoursCompanion data) {
-    return AppTrafficHour(
-      day: data.day.present ? data.day.value : this.day,
-      profileId: data.profileId.present ? data.profileId.value : this.profileId,
-      hour: data.hour.present ? data.hour.value : this.hour,
-      applicationId: data.applicationId.present
-          ? data.applicationId.value
-          : this.applicationId,
-      applicationLabel: data.applicationLabel.present
-          ? data.applicationLabel.value
-          : this.applicationLabel,
-      upload: data.upload.present ? data.upload.value : this.upload,
-      download: data.download.present ? data.download.value : this.download,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AppTrafficHour(')
-          ..write('day: $day, ')
-          ..write('profileId: $profileId, ')
-          ..write('hour: $hour, ')
-          ..write('applicationId: $applicationId, ')
-          ..write('applicationLabel: $applicationLabel, ')
-          ..write('upload: $upload, ')
-          ..write('download: $download')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    day,
-    profileId,
-    hour,
-    applicationId,
-    applicationLabel,
-    upload,
-    download,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is AppTrafficHour &&
-          other.day == this.day &&
-          other.profileId == this.profileId &&
-          other.hour == this.hour &&
-          other.applicationId == this.applicationId &&
-          other.applicationLabel == this.applicationLabel &&
-          other.upload == this.upload &&
-          other.download == this.download);
-}
-
-class AppTrafficHoursCompanion extends UpdateCompanion<AppTrafficHour> {
-  final Value<int> day;
-  final Value<int> profileId;
-  final Value<int> hour;
-  final Value<String> applicationId;
-  final Value<String> applicationLabel;
-  final Value<int> upload;
-  final Value<int> download;
-  final Value<int> rowid;
-  const AppTrafficHoursCompanion({
-    this.day = const Value.absent(),
-    this.profileId = const Value.absent(),
-    this.hour = const Value.absent(),
-    this.applicationId = const Value.absent(),
-    this.applicationLabel = const Value.absent(),
-    this.upload = const Value.absent(),
-    this.download = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  AppTrafficHoursCompanion.insert({
-    required int day,
-    required int profileId,
-    required int hour,
-    required String applicationId,
-    required String applicationLabel,
-    required int upload,
-    required int download,
-    this.rowid = const Value.absent(),
-  }) : day = Value(day),
-       profileId = Value(profileId),
-       hour = Value(hour),
-       applicationId = Value(applicationId),
-       applicationLabel = Value(applicationLabel),
-       upload = Value(upload),
-       download = Value(download);
-  static Insertable<AppTrafficHour> custom({
-    Expression<int>? day,
-    Expression<int>? profileId,
-    Expression<int>? hour,
-    Expression<String>? applicationId,
-    Expression<String>? applicationLabel,
-    Expression<int>? upload,
-    Expression<int>? download,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (day != null) 'day': day,
-      if (profileId != null) 'profile_id': profileId,
-      if (hour != null) 'hour': hour,
-      if (applicationId != null) 'application_id': applicationId,
-      if (applicationLabel != null) 'application_label': applicationLabel,
-      if (upload != null) 'upload': upload,
-      if (download != null) 'download': download,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  AppTrafficHoursCompanion copyWith({
-    Value<int>? day,
-    Value<int>? profileId,
-    Value<int>? hour,
-    Value<String>? applicationId,
-    Value<String>? applicationLabel,
-    Value<int>? upload,
-    Value<int>? download,
-    Value<int>? rowid,
-  }) {
-    return AppTrafficHoursCompanion(
-      day: day ?? this.day,
-      profileId: profileId ?? this.profileId,
-      hour: hour ?? this.hour,
-      applicationId: applicationId ?? this.applicationId,
-      applicationLabel: applicationLabel ?? this.applicationLabel,
-      upload: upload ?? this.upload,
-      download: download ?? this.download,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (day.present) {
-      map['day'] = Variable<int>(day.value);
-    }
-    if (profileId.present) {
-      map['profile_id'] = Variable<int>(profileId.value);
-    }
-    if (hour.present) {
-      map['hour'] = Variable<int>(hour.value);
-    }
-    if (applicationId.present) {
-      map['application_id'] = Variable<String>(applicationId.value);
-    }
-    if (applicationLabel.present) {
-      map['application_label'] = Variable<String>(applicationLabel.value);
-    }
-    if (upload.present) {
-      map['upload'] = Variable<int>(upload.value);
-    }
-    if (download.present) {
-      map['download'] = Variable<int>(download.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('AppTrafficHoursCompanion(')
-          ..write('day: $day, ')
-          ..write('profileId: $profileId, ')
-          ..write('hour: $hour, ')
-          ..write('applicationId: $applicationId, ')
-          ..write('applicationLabel: $applicationLabel, ')
-          ..write('upload: $upload, ')
-          ..write('download: $download, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 abstract class _$Database extends GeneratedDatabase {
   _$Database(QueryExecutor e) : super(e);
   $DatabaseManager get managers => $DatabaseManager(this);
@@ -6619,11 +5522,6 @@ abstract class _$Database extends GeneratedDatabase {
   late final $ProxyDialersTable proxyDialers = $ProxyDialersTable(this);
   late final $IpQualitiesTable ipQualities = $IpQualitiesTable(this);
   late final $MitmModulesTable mitmModules = $MitmModulesTable(this);
-  late final $AppTrafficRecordsTable appTrafficRecords =
-      $AppTrafficRecordsTable(this);
-  late final $AppTrafficHoursTable appTrafficHours = $AppTrafficHoursTable(
-    this,
-  );
   late final Index idxRuleTarget = Index(
     'idx_rule_target',
     'CREATE INDEX idx_rule_target ON rules (rule_target)',
@@ -6639,10 +5537,6 @@ abstract class _$Database extends GeneratedDatabase {
   late final Index lastAccessedUrl = Index(
     'last_accessed_url',
     'CREATE INDEX last_accessed_url ON icon_records (last_accessed, url)',
-  );
-  late final Index idxAppTrafficProfileDay = Index(
-    'idx_app_traffic_profile_day',
-    'CREATE INDEX idx_app_traffic_profile_day ON app_traffic_records (profile_id, day)',
   );
   late final ProfilesDao profilesDao = ProfilesDao(this as Database);
   late final ScriptsDao scriptsDao = ScriptsDao(this as Database);
@@ -6661,7 +5555,6 @@ abstract class _$Database extends GeneratedDatabase {
   );
   late final IpQualitiesDao ipQualitiesDao = IpQualitiesDao(this as Database);
   late final MitmModulesDao mitmModulesDao = MitmModulesDao(this as Database);
-  late final AppTrafficDao appTrafficDao = AppTrafficDao(this as Database);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6679,13 +5572,10 @@ abstract class _$Database extends GeneratedDatabase {
     proxyDialers,
     ipQualities,
     mitmModules,
-    appTrafficRecords,
-    appTrafficHours,
     idxRuleTarget,
     idxRulesProfileOrder,
     idxProxyGroupsProfileOrder,
     lastAccessedUrl,
-    idxAppTrafficProfileDay,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6750,6 +5640,7 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       required int autoUpdateDurationMillis,
       Value<SubscriptionInfo?> subscriptionInfo,
       required bool autoUpdate,
+      Value<bool> trustInbounds,
       required Map<String, String> selectedMap,
       required Set<String> unfoldSet,
       Value<int?> order,
@@ -6771,6 +5662,7 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<int> autoUpdateDurationMillis,
       Value<SubscriptionInfo?> subscriptionInfo,
       Value<bool> autoUpdate,
+      Value<bool> trustInbounds,
       Value<Map<String, String>> selectedMap,
       Value<Set<String>> unfoldSet,
       Value<int?> order,
@@ -6938,6 +5830,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<bool> get autoUpdate => $composableBuilder(
     column: $table.autoUpdate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get trustInbounds => $composableBuilder(
+    column: $table.trustInbounds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7148,6 +6045,11 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get trustInbounds => $composableBuilder(
+    column: $table.trustInbounds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get selectedMap => $composableBuilder(
     column: $table.selectedMap,
     builder: (column) => ColumnOrderings(column),
@@ -7237,6 +6139,11 @@ class $$ProfilesTableAnnotationComposer
 
   GeneratedColumn<bool> get autoUpdate => $composableBuilder(
     column: $table.autoUpdate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get trustInbounds => $composableBuilder(
+    column: $table.trustInbounds,
     builder: (column) => column,
   );
 
@@ -7404,6 +6311,7 @@ class $$ProfilesTableTableManager
                 Value<SubscriptionInfo?> subscriptionInfo =
                     const Value.absent(),
                 Value<bool> autoUpdate = const Value.absent(),
+                Value<bool> trustInbounds = const Value.absent(),
                 Value<Map<String, String>> selectedMap = const Value.absent(),
                 Value<Set<String>> unfoldSet = const Value.absent(),
                 Value<int?> order = const Value.absent(),
@@ -7423,6 +6331,7 @@ class $$ProfilesTableTableManager
                 autoUpdateDurationMillis: autoUpdateDurationMillis,
                 subscriptionInfo: subscriptionInfo,
                 autoUpdate: autoUpdate,
+                trustInbounds: trustInbounds,
                 selectedMap: selectedMap,
                 unfoldSet: unfoldSet,
                 order: order,
@@ -7445,6 +6354,7 @@ class $$ProfilesTableTableManager
                 Value<SubscriptionInfo?> subscriptionInfo =
                     const Value.absent(),
                 required bool autoUpdate,
+                Value<bool> trustInbounds = const Value.absent(),
                 required Map<String, String> selectedMap,
                 required Set<String> unfoldSet,
                 Value<int?> order = const Value.absent(),
@@ -7464,6 +6374,7 @@ class $$ProfilesTableTableManager
                 autoUpdateDurationMillis: autoUpdateDurationMillis,
                 subscriptionInfo: subscriptionInfo,
                 autoUpdate: autoUpdate,
+                trustInbounds: trustInbounds,
                 selectedMap: selectedMap,
                 unfoldSet: unfoldSet,
                 order: order,
@@ -7496,10 +6407,11 @@ class $$ProfilesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (rulesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RawProfile,
                           $ProfilesTable,
-                          RawRule
+                          RawRule,
+                          $RulesTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProfilesTableReferences
@@ -7510,17 +6422,16 @@ class $$ProfilesTableTableManager
                                 table,
                                 p0,
                               ).rulesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.profileId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
                           typedResults: items,
                         ),
                       if (disabledRulesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RawProfile,
                           $ProfilesTable,
-                          RawDisabledRule
+                          RawDisabledRule,
+                          $DisabledRulesTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProfilesTableReferences
@@ -7531,17 +6442,16 @@ class $$ProfilesTableTableManager
                                 table,
                                 p0,
                               ).disabledRulesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.profileId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
                           typedResults: items,
                         ),
                       if (proxyGroupsRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RawProfile,
                           $ProfilesTable,
-                          RawProxyGroup
+                          RawProxyGroup,
+                          $ProxyGroupsTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProfilesTableReferences
@@ -7552,17 +6462,16 @@ class $$ProfilesTableTableManager
                                 table,
                                 p0,
                               ).proxyGroupsRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.profileId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
                           typedResults: items,
                         ),
                       if (proxyDialersRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RawProfile,
                           $ProfilesTable,
-                          RawProxyDialer
+                          RawProxyDialer,
+                          $ProxyDialersTable
                         >(
                           currentTable: table,
                           referencedTable: $$ProfilesTableReferences
@@ -7573,10 +6482,8 @@ class $$ProfilesTableTableManager
                                 table,
                                 p0,
                               ).proxyDialersRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.profileId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
                           typedResults: items,
                         ),
                     ];
@@ -8287,10 +7194,11 @@ class $$RulesTableTableManager
                   getPrefetchedDataCallback: (items) async {
                     return [
                       if (disabledRulesRefs)
-                        await $_getPrefetchedData<
+                        await $_getPrefetchedDataByColumns<
                           RawRule,
                           $RulesTable,
-                          RawDisabledRule
+                          RawDisabledRule,
+                          $DisabledRulesTable
                         >(
                           currentTable: table,
                           referencedTable: $$RulesTableReferences
@@ -8301,10 +7209,8 @@ class $$RulesTableTableManager
                                 table,
                                 p0,
                               ).disabledRulesRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.ruleId == item.id,
-                              ),
+                          currentColumn: 'id',
+                          referencedColumn: 'rule_id',
                           typedResults: items,
                         ),
                     ];
@@ -9926,10 +8832,11 @@ class $$CustomProxiesTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (proxyDialersRefs)
-                    await $_getPrefetchedData<
+                    await $_getPrefetchedDataByColumns<
                       RawCustomProxy,
                       $CustomProxiesTable,
-                      RawProxyDialer
+                      RawProxyDialer,
+                      $ProxyDialersTable
                     >(
                       currentTable: table,
                       referencedTable: $$CustomProxiesTableReferences
@@ -9940,8 +8847,8 @@ class $$CustomProxiesTableTableManager
                             table,
                             p0,
                           ).proxyDialersRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.proxyId == item.id),
+                      currentColumn: 'id',
+                      referencedColumn: 'proxy_id',
                       typedResults: items,
                     ),
                 ];
@@ -10874,597 +9781,6 @@ typedef $$MitmModulesTableProcessedTableManager =
       RawMitmModule,
       PrefetchHooks Function()
     >;
-typedef $$AppTrafficRecordsTableCreateCompanionBuilder =
-    AppTrafficRecordsCompanion Function({
-      required int day,
-      required int profileId,
-      required String profileLabel,
-      required String applicationId,
-      required String applicationLabel,
-      required String processPath,
-      required String proxy,
-      required String provider,
-      Value<int> upload,
-      Value<int> download,
-      required int updatedAt,
-      Value<int> rowid,
-    });
-typedef $$AppTrafficRecordsTableUpdateCompanionBuilder =
-    AppTrafficRecordsCompanion Function({
-      Value<int> day,
-      Value<int> profileId,
-      Value<String> profileLabel,
-      Value<String> applicationId,
-      Value<String> applicationLabel,
-      Value<String> processPath,
-      Value<String> proxy,
-      Value<String> provider,
-      Value<int> upload,
-      Value<int> download,
-      Value<int> updatedAt,
-      Value<int> rowid,
-    });
-
-class $$AppTrafficRecordsTableFilterComposer
-    extends Composer<_$Database, $AppTrafficRecordsTable> {
-  $$AppTrafficRecordsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get day => $composableBuilder(
-    column: $table.day,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get profileId => $composableBuilder(
-    column: $table.profileId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get profileLabel => $composableBuilder(
-    column: $table.profileLabel,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get applicationId => $composableBuilder(
-    column: $table.applicationId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get applicationLabel => $composableBuilder(
-    column: $table.applicationLabel,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get processPath => $composableBuilder(
-    column: $table.processPath,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get proxy => $composableBuilder(
-    column: $table.proxy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get provider => $composableBuilder(
-    column: $table.provider,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get upload => $composableBuilder(
-    column: $table.upload,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get download => $composableBuilder(
-    column: $table.download,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$AppTrafficRecordsTableOrderingComposer
-    extends Composer<_$Database, $AppTrafficRecordsTable> {
-  $$AppTrafficRecordsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get day => $composableBuilder(
-    column: $table.day,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get profileId => $composableBuilder(
-    column: $table.profileId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get profileLabel => $composableBuilder(
-    column: $table.profileLabel,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get applicationId => $composableBuilder(
-    column: $table.applicationId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get applicationLabel => $composableBuilder(
-    column: $table.applicationLabel,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get processPath => $composableBuilder(
-    column: $table.processPath,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get proxy => $composableBuilder(
-    column: $table.proxy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get provider => $composableBuilder(
-    column: $table.provider,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get upload => $composableBuilder(
-    column: $table.upload,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get download => $composableBuilder(
-    column: $table.download,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$AppTrafficRecordsTableAnnotationComposer
-    extends Composer<_$Database, $AppTrafficRecordsTable> {
-  $$AppTrafficRecordsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get day =>
-      $composableBuilder(column: $table.day, builder: (column) => column);
-
-  GeneratedColumn<int> get profileId =>
-      $composableBuilder(column: $table.profileId, builder: (column) => column);
-
-  GeneratedColumn<String> get profileLabel => $composableBuilder(
-    column: $table.profileLabel,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get applicationId => $composableBuilder(
-    column: $table.applicationId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get applicationLabel => $composableBuilder(
-    column: $table.applicationLabel,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get processPath => $composableBuilder(
-    column: $table.processPath,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get proxy =>
-      $composableBuilder(column: $table.proxy, builder: (column) => column);
-
-  GeneratedColumn<String> get provider =>
-      $composableBuilder(column: $table.provider, builder: (column) => column);
-
-  GeneratedColumn<int> get upload =>
-      $composableBuilder(column: $table.upload, builder: (column) => column);
-
-  GeneratedColumn<int> get download =>
-      $composableBuilder(column: $table.download, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-}
-
-class $$AppTrafficRecordsTableTableManager
-    extends
-        RootTableManager<
-          _$Database,
-          $AppTrafficRecordsTable,
-          AppTrafficRecord,
-          $$AppTrafficRecordsTableFilterComposer,
-          $$AppTrafficRecordsTableOrderingComposer,
-          $$AppTrafficRecordsTableAnnotationComposer,
-          $$AppTrafficRecordsTableCreateCompanionBuilder,
-          $$AppTrafficRecordsTableUpdateCompanionBuilder,
-          (
-            AppTrafficRecord,
-            BaseReferences<
-              _$Database,
-              $AppTrafficRecordsTable,
-              AppTrafficRecord
-            >,
-          ),
-          AppTrafficRecord,
-          PrefetchHooks Function()
-        > {
-  $$AppTrafficRecordsTableTableManager(
-    _$Database db,
-    $AppTrafficRecordsTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$AppTrafficRecordsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$AppTrafficRecordsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$AppTrafficRecordsTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<int> day = const Value.absent(),
-                Value<int> profileId = const Value.absent(),
-                Value<String> profileLabel = const Value.absent(),
-                Value<String> applicationId = const Value.absent(),
-                Value<String> applicationLabel = const Value.absent(),
-                Value<String> processPath = const Value.absent(),
-                Value<String> proxy = const Value.absent(),
-                Value<String> provider = const Value.absent(),
-                Value<int> upload = const Value.absent(),
-                Value<int> download = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AppTrafficRecordsCompanion(
-                day: day,
-                profileId: profileId,
-                profileLabel: profileLabel,
-                applicationId: applicationId,
-                applicationLabel: applicationLabel,
-                processPath: processPath,
-                proxy: proxy,
-                provider: provider,
-                upload: upload,
-                download: download,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required int day,
-                required int profileId,
-                required String profileLabel,
-                required String applicationId,
-                required String applicationLabel,
-                required String processPath,
-                required String proxy,
-                required String provider,
-                Value<int> upload = const Value.absent(),
-                Value<int> download = const Value.absent(),
-                required int updatedAt,
-                Value<int> rowid = const Value.absent(),
-              }) => AppTrafficRecordsCompanion.insert(
-                day: day,
-                profileId: profileId,
-                profileLabel: profileLabel,
-                applicationId: applicationId,
-                applicationLabel: applicationLabel,
-                processPath: processPath,
-                proxy: proxy,
-                provider: provider,
-                upload: upload,
-                download: download,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$AppTrafficRecordsTable, AppTrafficRecord>(table),
-                  BaseReferences<
-                    _$Database,
-                    $AppTrafficRecordsTable,
-                    AppTrafficRecord
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$AppTrafficRecordsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$Database,
-      $AppTrafficRecordsTable,
-      AppTrafficRecord,
-      $$AppTrafficRecordsTableFilterComposer,
-      $$AppTrafficRecordsTableOrderingComposer,
-      $$AppTrafficRecordsTableAnnotationComposer,
-      $$AppTrafficRecordsTableCreateCompanionBuilder,
-      $$AppTrafficRecordsTableUpdateCompanionBuilder,
-      (
-        AppTrafficRecord,
-        BaseReferences<_$Database, $AppTrafficRecordsTable, AppTrafficRecord>,
-      ),
-      AppTrafficRecord,
-      PrefetchHooks Function()
-    >;
-typedef $$AppTrafficHoursTableCreateCompanionBuilder =
-    AppTrafficHoursCompanion Function({
-      required int day,
-      required int profileId,
-      required int hour,
-      required String applicationId,
-      required String applicationLabel,
-      required int upload,
-      required int download,
-      Value<int> rowid,
-    });
-typedef $$AppTrafficHoursTableUpdateCompanionBuilder =
-    AppTrafficHoursCompanion Function({
-      Value<int> day,
-      Value<int> profileId,
-      Value<int> hour,
-      Value<String> applicationId,
-      Value<String> applicationLabel,
-      Value<int> upload,
-      Value<int> download,
-      Value<int> rowid,
-    });
-
-class $$AppTrafficHoursTableFilterComposer
-    extends Composer<_$Database, $AppTrafficHoursTable> {
-  $$AppTrafficHoursTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<int> get day => $composableBuilder(
-    column: $table.day,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get profileId => $composableBuilder(
-    column: $table.profileId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get hour => $composableBuilder(
-    column: $table.hour,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get applicationId => $composableBuilder(
-    column: $table.applicationId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get applicationLabel => $composableBuilder(
-    column: $table.applicationLabel,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get upload => $composableBuilder(
-    column: $table.upload,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get download => $composableBuilder(
-    column: $table.download,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$AppTrafficHoursTableOrderingComposer
-    extends Composer<_$Database, $AppTrafficHoursTable> {
-  $$AppTrafficHoursTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<int> get day => $composableBuilder(
-    column: $table.day,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get profileId => $composableBuilder(
-    column: $table.profileId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get hour => $composableBuilder(
-    column: $table.hour,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get applicationId => $composableBuilder(
-    column: $table.applicationId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get applicationLabel => $composableBuilder(
-    column: $table.applicationLabel,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get upload => $composableBuilder(
-    column: $table.upload,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get download => $composableBuilder(
-    column: $table.download,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$AppTrafficHoursTableAnnotationComposer
-    extends Composer<_$Database, $AppTrafficHoursTable> {
-  $$AppTrafficHoursTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<int> get day =>
-      $composableBuilder(column: $table.day, builder: (column) => column);
-
-  GeneratedColumn<int> get profileId =>
-      $composableBuilder(column: $table.profileId, builder: (column) => column);
-
-  GeneratedColumn<int> get hour =>
-      $composableBuilder(column: $table.hour, builder: (column) => column);
-
-  GeneratedColumn<String> get applicationId => $composableBuilder(
-    column: $table.applicationId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get applicationLabel => $composableBuilder(
-    column: $table.applicationLabel,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get upload =>
-      $composableBuilder(column: $table.upload, builder: (column) => column);
-
-  GeneratedColumn<int> get download =>
-      $composableBuilder(column: $table.download, builder: (column) => column);
-}
-
-class $$AppTrafficHoursTableTableManager
-    extends
-        RootTableManager<
-          _$Database,
-          $AppTrafficHoursTable,
-          AppTrafficHour,
-          $$AppTrafficHoursTableFilterComposer,
-          $$AppTrafficHoursTableOrderingComposer,
-          $$AppTrafficHoursTableAnnotationComposer,
-          $$AppTrafficHoursTableCreateCompanionBuilder,
-          $$AppTrafficHoursTableUpdateCompanionBuilder,
-          (
-            AppTrafficHour,
-            BaseReferences<_$Database, $AppTrafficHoursTable, AppTrafficHour>,
-          ),
-          AppTrafficHour,
-          PrefetchHooks Function()
-        > {
-  $$AppTrafficHoursTableTableManager(_$Database db, $AppTrafficHoursTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$AppTrafficHoursTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$AppTrafficHoursTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$AppTrafficHoursTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> day = const Value.absent(),
-                Value<int> profileId = const Value.absent(),
-                Value<int> hour = const Value.absent(),
-                Value<String> applicationId = const Value.absent(),
-                Value<String> applicationLabel = const Value.absent(),
-                Value<int> upload = const Value.absent(),
-                Value<int> download = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AppTrafficHoursCompanion(
-                day: day,
-                profileId: profileId,
-                hour: hour,
-                applicationId: applicationId,
-                applicationLabel: applicationLabel,
-                upload: upload,
-                download: download,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required int day,
-                required int profileId,
-                required int hour,
-                required String applicationId,
-                required String applicationLabel,
-                required int upload,
-                required int download,
-                Value<int> rowid = const Value.absent(),
-              }) => AppTrafficHoursCompanion.insert(
-                day: day,
-                profileId: profileId,
-                hour: hour,
-                applicationId: applicationId,
-                applicationLabel: applicationLabel,
-                upload: upload,
-                download: download,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$AppTrafficHoursTable, AppTrafficHour>(table),
-                  BaseReferences<
-                    _$Database,
-                    $AppTrafficHoursTable,
-                    AppTrafficHour
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$AppTrafficHoursTableProcessedTableManager =
-    ProcessedTableManager<
-      _$Database,
-      $AppTrafficHoursTable,
-      AppTrafficHour,
-      $$AppTrafficHoursTableFilterComposer,
-      $$AppTrafficHoursTableOrderingComposer,
-      $$AppTrafficHoursTableAnnotationComposer,
-      $$AppTrafficHoursTableCreateCompanionBuilder,
-      $$AppTrafficHoursTableUpdateCompanionBuilder,
-      (
-        AppTrafficHour,
-        BaseReferences<_$Database, $AppTrafficHoursTable, AppTrafficHour>,
-      ),
-      AppTrafficHour,
-      PrefetchHooks Function()
-    >;
 
 class $DatabaseManager {
   final _$Database _db;
@@ -11493,10 +9809,6 @@ class $DatabaseManager {
       $$IpQualitiesTableTableManager(_db, _db.ipQualities);
   $$MitmModulesTableTableManager get mitmModules =>
       $$MitmModulesTableTableManager(_db, _db.mitmModules);
-  $$AppTrafficRecordsTableTableManager get appTrafficRecords =>
-      $$AppTrafficRecordsTableTableManager(_db, _db.appTrafficRecords);
-  $$AppTrafficHoursTableTableManager get appTrafficHours =>
-      $$AppTrafficHoursTableTableManager(_db, _db.appTrafficHours);
 }
 
 mixin _$ProfilesDaoMixin on DatabaseAccessor<Database> {
@@ -11647,26 +9959,4 @@ class MitmModulesDaoManager {
   MitmModulesDaoManager(this._db);
   $$MitmModulesTableTableManager get mitmModules =>
       $$MitmModulesTableTableManager(_db.attachedDatabase, _db.mitmModules);
-}
-
-mixin _$AppTrafficDaoMixin on DatabaseAccessor<Database> {
-  $AppTrafficRecordsTable get appTrafficRecords =>
-      attachedDatabase.appTrafficRecords;
-  $AppTrafficHoursTable get appTrafficHours => attachedDatabase.appTrafficHours;
-  AppTrafficDaoManager get managers => AppTrafficDaoManager(this);
-}
-
-class AppTrafficDaoManager {
-  final _$AppTrafficDaoMixin _db;
-  AppTrafficDaoManager(this._db);
-  $$AppTrafficRecordsTableTableManager get appTrafficRecords =>
-      $$AppTrafficRecordsTableTableManager(
-        _db.attachedDatabase,
-        _db.appTrafficRecords,
-      );
-  $$AppTrafficHoursTableTableManager get appTrafficHours =>
-      $$AppTrafficHoursTableTableManager(
-        _db.attachedDatabase,
-        _db.appTrafficHours,
-      );
 }

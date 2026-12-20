@@ -3,6 +3,15 @@ name: Build custom installers
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish GitHub Release after packaging (tag refs only)'
+        type: boolean
+        default: true
+      draft:
+        description: 'Create GitHub Release as draft'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,26 +23,34 @@ concurrency:
 env:
   APP_TRAFFIC_CUSTOM_BUILD: 'true'
   APP_UPDATE_REPOSITORY: ${{ github.repository }}
-  RUSTUP_TOOLCHAIN: '1.99.0'
+  FLUTTER_VERSION: '3.50.2'
+  GO_VERSION: '1.27.3'
+  NDK_VERSION: r28c
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
 
 jobs:
   package:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: macos-arm64
             platform: macos
+            arch: arm64
             os: macos-latest
           - name: macos-amd64
             platform: macos
-            os: macos-15-intel
+            arch: amd64
+            os: macos-latest
           - name: windows-amd64
             platform: windows
-            os: windows-2022
+            arch: amd64
+            os: Windows-2022
+            flutter-channel: master
           - name: android
             platform: android
             os: ubuntu-latest
@@ -43,7 +60,9 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
+
       - name: Verify release tag
+        if: github.ref_type == 'tag'
         shell: bash
         run: |
           version=$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)
@@ -51,93 +70,271 @@ jobs:
             printf 'Tag %s must match pubspec.yaml version v%s.\n' "$GITHUB_REF_NAME" "$version" >&2
             exit 1
           fi
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.1'
-          cache: true
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.27.1'
-          cache-dependency-path: core/go.sum
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
-          targets: ${{ matrix.platform == 'android' && 'aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android' || '' }}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            plugins/rust_api/rust
-            services/helper
-      - uses: actions/setup-java@v4
-        if: matrix.platform == 'android'
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v6
-        if: matrix.platform == 'android'
-      - uses: nttld/setup-ndk@v1
-        if: matrix.platform == 'android'
-        id: ndk
-        with:
-          ndk-version: r28c
-          add-to-path: true
-          link-to-sdk: true
-      - name: Prepare Android APKs for local release signing
-        if: matrix.platform == 'android'
+
+      - name: Enable git long paths (Windows)
+        if: matrix.platform == 'windows'
+        run: git config --global core.longpaths true
+
+      - name: Install NASM (Windows x64)
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: bash
         run: |
-          password=$(openssl rand -hex 24)
-          echo "::add-mask::$password"
-          keytool -genkeypair -noprompt -keystore android/app/keystore.jks \
-            -storetype JKS -storepass "$password" -keypass "$password" \
-            -alias transport -keyalg RSA -keysize 2048 -validity 7 -dname 'CN=CI transport only'
-          printf '\nkeyAlias=transport\nstorePassword=%s\nkeyPassword=%s\n' \
-            "$password" "$password" >> android/local.properties
+          choco install nasm --no-progress -y > /dev/null
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
+
       - name: Prepare Windows packaging
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
-          git config --global core.longpaths true
           if (-not (Test-Path 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe')) {
             choco install innosetup --yes --no-progress
           }
           Add-Content -Path $env:GITHUB_PATH -Value 'C:\Program Files (x86)\Inno Setup 6'
           Add-Content -Path $env:GITHUB_PATH -Value "$env:LOCALAPPDATA\Pub\Cache\bin"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.flutter-channel || 'stable' }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: concord/crates/tsnet/go/go.sum
+
+      - uses: actions/setup-java@v4
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: matrix.platform == 'android'
+
+      - uses: nttld/setup-ndk@v1
+        if: matrix.platform == 'android'
+        id: ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+          link-to-sdk: true
+
+      - name: Prepare Android signing
+        if: matrix.platform == 'android'
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE" && -n "$KEY_ALIAS" && -n "$STORE_PASSWORD" && -n "$KEY_PASSWORD" ]]; then
+            printf '%s' "$KEYSTORE" | base64 --decode > android/app/keystore.jks
+            {
+              printf '\nkeyAlias=%s\n' "$KEY_ALIAS"
+              printf 'storePassword=%s\n' "$STORE_PASSWORD"
+              printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            } >> android/local.properties
+            echo "Android release signing configured from repository secrets."
+          else
+            echo "::warning::Android signing secrets (KEYSTORE, KEY_ALIAS, STORE_PASSWORD, KEY_PASSWORD) are not configured; using an ephemeral transport keystore."
+            password=$(openssl rand -hex 24)
+            echo "::add-mask::$password"
+            keytool -genkeypair -noprompt -keystore android/app/keystore.jks \
+              -storetype JKS -storepass "$password" -keypass "$password" \
+              -alias transport -keyalg RSA -keysize 2048 -validity 7 -dname 'CN=CI transport only'
+            printf '\nkeyAlias=transport\nstorePassword=%s\nkeyPassword=%s\n' \
+              "$password" "$password" >> android/local.properties
+          fi
+
       - uses: actions/setup-node@v4
         if: matrix.platform == 'macos'
         with:
           node-version: 22
+
       - name: Use the supported Xcode
         if: matrix.platform == 'macos'
         run: |
           sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app
           xcodebuild -version
+
       - name: Disable Impeller on Intel macOS
         if: matrix.name == 'macos-amd64'
         run: plutil -replace FLTEnableImpeller -bool NO macos/Runner/Info.plist
+
       - name: Fetch CA certificates
         shell: bash
-        env:
-          CA_BUNDLE: cacert-2026-09-25.pem
-          CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
         run: |
-          bundle=core/Clash.Meta/component/ca/ca-certificates.crt
+          bundle=concord/assets/ca-certificates.crt
           curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
           echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
       - name: Package and check the installer
         shell: bash
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
           PLATFORM: ${{ matrix.platform }}
-          FLUTTER_MACOS_ARM64_ONLY: ${{ matrix.name == 'macos-arm64' }}
+          ARCH: ${{ matrix.arch }}
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
         run: |
           export PATH="$PATH:$HOME/.pub-cache/bin"
           flutter pub get
-          dart tool/package.dart "$PLATFORM" --env stable --tag "$GITHUB_REF_NAME"
+          args=("$PLATFORM" --env stable)
+          if [[ "$PLATFORM" == macos && -n "$ARCH" ]]; then
+            args+=(--arch "$ARCH")
+          fi
+          if [[ "$REF_TYPE" == tag ]]; then
+            args+=(--tag "$TAG")
+          fi
+          dart tool/package.dart "${args[@]}" -v
           if [[ "$PLATFORM" == macos ]]; then
             hdiutil verify dist/*.dmg
           fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.name }}
           path: dist/
           if-no-files-found: error
+
+  release:
+    name: Publish custom release
+    if: github.ref_type == 'tag' && (github.event_name != 'workflow_dispatch' || inputs.publish == true)
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts/
+          pattern: package-*
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Merge manifests and checksums
+        run: dart tool/package.dart merge artifacts/* --out dist
+
+      - name: Generate custom release notes
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          HAS_SIGNING: ${{ secrets.KEYSTORE != '' && secrets.KEY_ALIAS != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import textwrap
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          tag = os.environ["TAG"]
+          has_signing = os.environ.get("HAS_SIGNING") == "true"
+          manifest = json.loads(Path("dist/manifest.json").read_text(encoding="utf-8"))
+          checksums = manifest["checksums"]
+          raw_version = tag.removeprefix("v")
+          base_version, _, build_number = raw_version.partition("+")
+          date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+          commit_id = subprocess.check_output(
+              ["git", "rev-parse", "--short=8", "HEAD"], text=True
+          ).strip()
+          signing_note = (
+              "使用仓库配置的发布密钥签名，支持直接覆盖安装。"
+              if has_signing
+              else "未配置仓库发布密钥，本次使用临时密钥签名（覆盖旧签名版本前需先卸载）。"
+          )
+
+          changelog_json = {
+              "schemaVersion": 2,
+              "versions": [
+                  {
+                      "version": raw_version,
+                      "tag": tag,
+                      "date": date_str,
+                      "prerelease": False,
+                      "groups": [
+                          {
+                              "type": "feat",
+                              "entries": [
+                                  {
+                                      "id": commit_id,
+                                      "scope": "upstream",
+                                      "text": f"同步上游官方 v{base_version}（Concord Rust 内核、官方内置流量统计 usage、Tailscale、MITM、请求分析与界面更新）",
+                                  },
+                                  {
+                                      "id": commit_id,
+                                      "scope": "tray",
+                                      "text": "保留定制版 macOS 菜单栏面板与 Windows 托盘面板",
+                                  },
+                                  {
+                                      "id": commit_id,
+                                      "scope": "android",
+                                      "text": "保留定制版 Android 桌面小组件（2×2、4×2、4×1）并适配 Concord 实时流量流",
+                                  },
+                              ],
+                          }
+                      ],
+                  }
+              ],
+          }
+
+          changelog_payload = json.dumps(
+              changelog_json, ensure_ascii=False, separators=(",", ":")
+          )
+          body = textwrap.dedent(
+              f"""\
+              ## 定制版更新
+
+              - 同步上游官方 `v{base_version}` 全部能力：切换至 Concord Rust 内核，优先采用官方内置「流量统计（usage）」功能（支持按应用/域名/节点统计与占比环图），并包含 Tailscale、MITM 模块、请求路由与时间线、代理组搜索与界面优化。
+              - 保留定制版桌面能力：macOS 菜单栏面板与 Windows 托盘面板（实时网速、代理组展开动效、延迟测试与主题联动）。
+              - 保留定制版 Android 能力：2×2、4×2、4×1 桌面小组件，已适配 Concord 实时流量推送与 `v{base_version}` 服务状态机。
+
+              ## 安装包
+
+              - macOS：Apple Silicon (`macos-arm64`) 和 Intel (`macos-amd64`) DMG。应用采用临时签名，首次打开可能出现系统安全提示。
+              - Windows x64：安装版 (`windows-amd64-setup.exe`) 和便携 ZIP (`windows-amd64-portable.zip`)。
+              - Android：arm64 (`android-arm64`)、armv7 (`android-armv7`) 和 x86_64 (`android-amd64`) APK，{signing_note}
+
+              安装包的 SHA-256 校验值见 `{checksums}`。
+
+              <!-- flclash:changelog:json
+              {changelog_payload}
+              -->
+              """
+          )
+          Path("release.md").write_text(body, encoding="utf-8")
+          title = (
+              f"FlClash {base_version} 定制版 ({build_number})"
+              if build_number
+              else f"FlClash {base_version} 定制版"
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"title={title}\n")
+          PY
+        id: notes
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.notes.outputs.title }}
+          files: ./dist/*
+          body_path: ./release.md
+          draft: ${{ github.event_name == 'workflow_dispatch' && inputs.draft == true }}
+          prerelease: false
+          make_latest: ${{ !(github.event_name == 'workflow_dispatch' && inputs.draft == true) }}

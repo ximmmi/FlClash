@@ -1,6 +1,4 @@
 import 'package:fl_clash/common/app_localizations.dart';
-import 'package:fl_clash/core/controller.dart';
-import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/manager/widget_manager.dart';
 import 'package:fl_clash/models/models.dart';
@@ -13,10 +11,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../helpers/core_mocks.dart';
 import '../helpers/test_app.dart';
 import '../helpers/test_profiles.dart';
-
-class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
 
 class _TestWidgetHost {
   _TestWidgetHost(this.channelName)
@@ -77,13 +74,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {
-    registerFallbackValue(
-      const ChangeProxyParams(groupName: '', proxyName: ''),
-    );
     loadAppLocalizations(const Locale('en'));
   });
 
-  late _MockCoreHandlerInterface core;
+  late CoreMocks mocks;
   late _TestWidgetHost host;
   late ProviderContainer container;
   var channelCounter = 0;
@@ -153,7 +147,7 @@ void main() {
     return ProviderContainer(
       overrides: [
         safeModeProvider.overrideWithValue(safeMode),
-        coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
+        coreHandlerProvider.overrideWithValue(mocks.controller),
         profilesProvider.overrideWith(() => TestProfiles(profiles)),
         currentProfileIdProvider.overrideWithBuild((_, _) => currentProfileId),
         initProvider.overrideWithBuild((_, _) => initialized),
@@ -182,12 +176,12 @@ void main() {
 
   setUp(() {
     loadAppLocalizations(const Locale('en'));
-    core = _MockCoreHandlerInterface();
-    when(() => core.changeProxy(any())).thenAnswer(
-      (_) async => const ChangeProxyResult(changed: true, message: ''),
-    );
-    when(() => core.resetConnections()).thenAnswer((_) async => true);
-    when(() => core.closeConnections()).thenAnswer((_) async => true);
+    mocks = coreMocks();
+    when(
+      () => mocks.api.selectProxy(any(), any()),
+    ).thenAnswer((_) async => (changed: true, seq: 1));
+    when(mocks.api.resetNetwork).thenAnswer((_) async {});
+    when(mocks.api.closeConnections).thenAnswer((_) async {});
     host = _TestWidgetHost('com.follow.clash/widget_test_${channelCounter++}')
       ..install();
   });
@@ -380,16 +374,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(selectedMapProvider)['Proxy'], 'JP-01');
-      verify(
-        () => core.changeProxy(
-          const ChangeProxyParams(groupName: 'Proxy', proxyName: 'JP-01'),
-        ),
-      ).called(1);
+      verify(() => mocks.api.selectProxy('Proxy', 'JP-01')).called(1);
 
       // Next core change fails: selectedMap must roll back to 'JP-01'.
-      when(() => core.changeProxy(any())).thenAnswer(
-        (_) async => const ChangeProxyResult(changed: false, message: 'failed'),
-      );
+      when(
+        () => mocks.api.selectProxy(any(), any()),
+      ).thenThrow(Exception('failed'));
       await host.emit('selectProxy', {
         'groupName': 'Proxy',
         'proxyName': 'HK-01',
@@ -424,7 +414,7 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    verifyNever(() => core.changeProxy(any()));
+    verifyNever(() => mocks.api.selectProxy(any(), any()));
   });
 
   testWidgets(
@@ -442,21 +432,17 @@ void main() {
       );
       await pumpWidgetManager(tester, container: container);
 
-      // Not initialized and no groups yet: must not call changeProxy yet.
-      verifyNever(() => core.changeProxy(any()));
+      // Not initialized and no groups yet: must not call selectProxy yet.
+      verifyNever(() => mocks.api.selectProxy(any(), any()));
 
       container.read(initProvider.notifier).value = true;
       await tester.pumpAndSettle();
-      verifyNever(() => core.changeProxy(any()));
+      verifyNever(() => mocks.api.selectProxy(any(), any()));
 
       container.read(groupsProvider.notifier).value = buildGroups();
       await tester.pumpAndSettle();
 
-      verify(
-        () => core.changeProxy(
-          const ChangeProxyParams(groupName: 'Proxy', proxyName: 'JP-01'),
-        ),
-      ).called(1);
+      verify(() => mocks.api.selectProxy('Proxy', 'JP-01')).called(1);
       expect(container.read(selectedMapProvider)['Proxy'], 'JP-01');
     },
   );

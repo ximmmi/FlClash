@@ -50,6 +50,7 @@ TrayState _trayState({
   bool safeMode = false,
   Mode mode = Mode.rule,
   List<Group> groups = const [],
+  Map<String, String> selectedNames = const {},
   Map<HotAction, HotKeyAction> hotKeys = const {},
 }) {
   return TrayState(
@@ -60,7 +61,7 @@ TrayState _trayState({
     tunEnable: tunEnable,
     isStart: isStart,
     groups: groups,
-    selectedMap: const {},
+    selectedNames: selectedNames,
     showTrayTitle: showTrayTitle,
     monochromeTrayIcon: monochromeTrayIcon,
     safeMode: safeMode,
@@ -188,6 +189,8 @@ void main() {
     final wasAttached = globalState.isAttach;
     globalState.isAttach = true;
     addTearDown(() => globalState.isAttach = wasAttached);
+    logPort = globalState.addLog;
+    addTearDown(() => logPort = null);
     host.showFailure = 'no status notifier watcher';
 
     await container.read(systemActionProvider.notifier).updateTray();
@@ -195,6 +198,31 @@ void main() {
     expect(
       container.read(logsProvider).list.map((log) => log.payload),
       contains(contains('no status notifier watcher')),
+    );
+  });
+
+  test('SystemAction.updateTray logs a tray shown without its icon image, '
+      'with the reason', () async {
+    globalState.container = container;
+    trayPort = tray;
+    addTearDown(() => trayPort = null);
+    final wasAttached = globalState.isAttach;
+    globalState.isAttach = true;
+    addTearDown(() => globalState.isAttach = wasAttached);
+    logPort = globalState.addLog;
+    addTearDown(() => logPort = null);
+    host.imageMissing = 'status_2.png could not be loaded';
+
+    await container.read(systemActionProvider.notifier).updateTray();
+
+    expect(showCall(), isNotNull);
+    expect(
+      container
+          .read(logsProvider)
+          .list
+          .where((log) => log.logLevel == LogLevel.error)
+          .map((log) => log.payload),
+      contains(contains('status_2.png could not be loaded')),
     );
   });
 
@@ -361,10 +389,14 @@ void main() {
       container.dispose();
       container = ProviderContainer(
         overrides: [
-          selectedProxyNameProvider('Proxy').overrideWithValue('A'),
-          trayDelaysProvider.overrideWithValue({
-            'Proxy': {'A': 120, 'B': -1, 'C': -2},
-          }),
+          trayDelaysProvider.overrideWithValue(
+            const TrayDelays(
+              urlOf: {'Proxy': 'https://probe.test'},
+              byUrl: {
+                'https://probe.test': {'A': 120, 'B': -1, 'C': -2},
+              },
+            ),
+          ),
         ],
       );
       const group = Group(
@@ -377,7 +409,7 @@ void main() {
           Proxy(name: 'D', type: 'Direct'),
         ],
       );
-      await update(_trayState(groups: [group]));
+      await update(_trayState(groups: [group], selectedNames: {'Proxy': 'A'}));
 
       final groups = (lastPanelState()?['groups'] as List)
           .cast<Map<Object?, Object?>>();

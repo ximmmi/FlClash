@@ -10,6 +10,7 @@ import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/providers/tray_panel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rust_api/tray.dart';
@@ -47,26 +48,24 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
     _panelSubscription = TrayPanel.instance.events.listen(
       _handleTrayPanelEvent,
     );
-    ref.listenManual(trayStateProvider, (prev, next) {
-      if (prev != next) {
-        _requestUpdate();
-      }
-    });
+    ref.listenManual(trayStateProvider, (_, _) => _requestUpdate());
     ref.listenManual(loadedLocaleProvider, (prev, next) {
-      if (prev != null && prev != next) {
+      if (prev != null) {
         _requestUpdate();
       }
     });
+    if (!TrayPanel.instance.capabilities.supported &&
+        (trayPort?.listsGroups ?? false)) {
+      ref.listenManual(trayDelaysProvider, (_, _) => _requestUpdate());
+    }
     if (_tray?.isMacOS ?? system.isMacOS) {
-      ref.listenManual(trayTitleStateProvider, (prev, next) {
-        if (prev != next) {
-          _reportFailure(
-            _tray?.updateTitle(
-              showTrayTitle: next.showTrayTitle,
-              traffic: next.traffic,
-            ),
-          );
-        }
+      ref.listenManual(trayTitleStateProvider, (_, next) {
+        _reportFailure(
+          _tray?.updateTitle(
+            showTrayTitle: next.showTrayTitle,
+            traffic: next.traffic,
+          ),
+        );
       });
     }
   }
@@ -114,11 +113,8 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
       return;
     }
     _panelSubscriptions.addAll([
-      ref.listenManual<Map<String, Map<String, int>>>(trayDelaysProvider, (
-        prev,
-        next,
-      ) {
-        if (!const DeepCollectionEquality().equals(prev, next)) {
+      ref.listenManual<TrayDelays>(trayDelaysProvider, (prev, next) {
+        if (prev != next) {
           _schedulePanelSync();
         }
       }),
