@@ -34,7 +34,7 @@ class _WidgetManagerState extends ConsumerState<WidgetManager>
   @override
   void initState() {
     super.initState();
-    if (ref.read(safeModeProvider)) {
+    if (ref.read(isDeveloperBuildProvider)) {
       return;
     }
     final channel = _channel;
@@ -228,7 +228,7 @@ class _WidgetManagerState extends ConsumerState<WidgetManager>
   }
 
   void _syncSnapshot({bool force = false}) {
-    if (!mounted || !_hasActiveWidgets || ref.read(safeModeProvider)) {
+    if (!mounted || !_hasActiveWidgets || ref.read(isDeveloperBuildProvider)) {
       return;
     }
     final channel = _channel;
@@ -255,7 +255,7 @@ class _WidgetManagerState extends ConsumerState<WidgetManager>
 
   @override
   void onCycleMode() {
-    if (ref.read(safeModeProvider)) {
+    if (ref.read(isDeveloperBuildProvider)) {
       return;
     }
     final current = ref.read(
@@ -270,7 +270,7 @@ class _WidgetManagerState extends ConsumerState<WidgetManager>
 
   @override
   void onSelectProxy(String groupName, String proxyName) {
-    if (ref.read(safeModeProvider)) {
+    if (ref.read(isDeveloperBuildProvider)) {
       return;
     }
     final group = ref.read(groupsProvider).getGroup(groupName);

@@ -121,26 +121,27 @@ class _HomeWidgetsSheetState extends State<HomeWidgetsSheet> {
         : appLocalizations.homeWidgetsDesc;
     return Scaffold(
       title: appLocalizations.homeWidgets,
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16).copyWith(
-          top: context.sectionsTopPadding,
-          bottom: 20 + context.bottomInset,
+      body: Builder(
+        builder: (context) => SectionsView(
+          bottom: 20,
+          children: [
+            generateSection(
+              items: [
+                for (final kind in WidgetPinKind.values)
+                  ListItem(
+                    leading: _WidgetSizeBadge(label: _badgeLabel(kind)),
+                    title: Text(_titleFor(appLocalizations, kind)),
+                    subtitle: Text(_descFor(appLocalizations, kind)),
+                    trailing: const GlyphIcon(AppGlyphs.addCircle),
+                    onTap: _pinningKind == null
+                        ? () => _requestPin(kind)
+                        : null,
+                  ),
+              ],
+              footer: footer,
+            ),
+          ],
         ),
-        children: [
-          generateSection(
-            items: [
-              for (final kind in WidgetPinKind.values)
-                ListItem(
-                  leading: _WidgetSizeBadge(label: _badgeLabel(kind)),
-                  title: Text(_titleFor(appLocalizations, kind)),
-                  subtitle: Text(_descFor(appLocalizations, kind)),
-                  trailing: const GlyphIcon(AppGlyphs.addCircle),
-                  onTap: _pinningKind == null ? () => _requestPin(kind) : null,
-                ),
-            ],
-            footer: footer,
-          ),
-        ],
       ),
     );
   }

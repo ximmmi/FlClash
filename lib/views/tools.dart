@@ -80,14 +80,17 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
-  Widget _getSettingList({required bool isAndroid, required bool safeMode}) {
+  Widget _getSettingList({
+    required bool isAndroid,
+    required bool developerBuild,
+  }) {
     return generateSection(
       title: context.appLocalizations.settings,
       items: [
         const _LocaleItem(),
         const _ThemeItem(),
         if (system.isDesktop) const _HotkeyItem(),
-        if (isAndroid && !safeMode)
+        if (isAndroid && !developerBuild)
           _HomeWidgetsItem(channel: widget.widgetChannel ?? widgetChannel),
         const _BackupItem(),
         const _GeneralItem(),
@@ -98,7 +101,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
   @override
   Widget build(BuildContext context) {
     final isAndroid = widget.isAndroid ?? system.isAndroid;
-    final safeMode = ref.watch(safeModeProvider);
+    final developerBuild = ref.watch(isDeveloperBuildProvider);
     final developerMode = ref.watch(
       appSettingProvider.select((state) => state.developerMode),
     );
@@ -110,7 +113,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         generateSection(items: navigation.map(_buildNavigationMenuItem)),
       _getCoreList(isAndroid: isAndroid),
       const MitmSection(),
-      _getSettingList(isAndroid: isAndroid, safeMode: safeMode),
+      _getSettingList(isAndroid: isAndroid, developerBuild: developerBuild),
       _getOtherList(developerMode),
     ];
     return Scaffold(

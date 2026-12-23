@@ -159,7 +159,7 @@ class AppTray implements TrayPort {
       return;
     }
     await TrayPanel.instance.setState(
-      buildPanelState(trayState: trayState, read: read),
+      _buildPanelState(trayState: trayState, read: read),
     );
   }
 
@@ -169,19 +169,17 @@ class AppTray implements TrayPort {
         !TrayPanel.instance.capabilities.supported) {
       return;
     }
-    await TrayPanel.instance.setTraffic(buildPanelTraffic(traffic));
+    await TrayPanel.instance.setTraffic(_buildPanelTraffic(traffic));
   }
 
-  @visibleForTesting
-  TrayPanelTraffic buildPanelTraffic(Traffic traffic) {
+  TrayPanelTraffic _buildPanelTraffic(Traffic traffic) {
     return TrayPanelTraffic(
       up: '${traffic.up.shortTraffic.show}/s',
       down: '${traffic.down.shortTraffic.show}/s',
     );
   }
 
-  @visibleForTesting
-  TrayPanelState buildPanelState({
+  TrayPanelState _buildPanelState({
     required TrayState trayState,
     required ProviderReader read,
   }) {
@@ -223,7 +221,7 @@ class AppTray implements TrayPort {
         copyEnvVar: appLocalizations.copyEnvVar,
         exit: appLocalizations.exit,
         noProxies: appLocalizations.nullTip(appLocalizations.proxies),
-        safeMode: appLocalizations.safeMode,
+        safeMode: appLocalizations.developerMode,
       ),
       shortcuts: TrayPanelShortcuts(
         showWindow: shortcut(HotAction.view),

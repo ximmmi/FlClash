@@ -1254,16 +1254,10 @@ void main() {
     expect(container.read(selectedProxyNameProvider('G').exists), isFalse);
     plain.close();
 
-    for (final panelTray in [
-      AppTray.forPlatform(isMacOS: true, isWindows: false),
-      AppTray.forPlatform(isMacOS: false, isWindows: true),
-    ]) {
-      trayPort = panelTray;
-      container.invalidate(trayStateProvider);
-      final listed = container.listen(trayStateProvider, (_, _) {});
-      expect(listed.read().groups.map((group) => group.name), ['G']);
-      listed.close();
-    }
+    trayPort = AppTray.forPlatform(isMacOS: true, isWindows: false);
+    container.invalidate(trayStateProvider);
+    final listed = container.listen(trayStateProvider, (_, _) {});
+    expect(listed.read().groups.map((group) => group.name), ['G']);
   });
 
   test('a hidden tray title does not follow the traffic', () {

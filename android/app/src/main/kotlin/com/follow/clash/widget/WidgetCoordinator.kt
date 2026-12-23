@@ -19,7 +19,7 @@ import com.follow.clash.models.WidgetSnapshot
 import com.follow.clash.plugins.WidgetPlugin
 import com.follow.clash.service.ServiceConfig
 import com.follow.clash.service.models.Traffic
-import com.follow.clash.sharedState
+import com.follow.clash.storedState
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -505,10 +505,10 @@ private class AndroidWidgetCoordinatorHost(
     override fun readStartedAtMillis(): Long = ServiceState.machine.runtime?.startedAtMillis ?: 0L
 
     override fun fallbackSnapshot(): WidgetSnapshot {
-        val shared = runCatching { (context as? Application)?.sharedState }.getOrNull()
+        val shared = runCatching { (context as? Application)?.storedState?.shared }.getOrNull()
             ?: return WidgetSnapshot()
         return WidgetSnapshot(
-            hasProfile = shared.setupParams != null,
+            hasProfile = shared.vpnOptions != null && shared.currentProfileName.isNotEmpty(),
             profileName = shared.currentProfileName,
             tunEnabled = shared.vpnOptions?.enable == true,
         )

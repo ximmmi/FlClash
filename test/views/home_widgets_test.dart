@@ -5,9 +5,11 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/home_widgets.dart';
 import 'package:fl_clash/views/tools.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/mitm_fakes.dart';
 import '../helpers/test_app.dart';
 
 class _FakeWidgetPinHost {
@@ -69,10 +71,13 @@ void main() {
   Future<void> pumpToolsView(
     WidgetTester tester, {
     required bool isAndroid,
-    bool safeMode = false,
+    bool developerBuild = false,
   }) async {
     container = ProviderContainer(
-      overrides: [safeModeProvider.overrideWithValue(safeMode)],
+      overrides: [
+        noMitmCertificate,
+        isDeveloperBuildProvider.overrideWithValue(developerBuild),
+      ],
     );
     globalState.container = container;
     container.read(viewSizeProvider.notifier).value = const Size(400, 900);
@@ -92,18 +97,31 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<Finder> scrollToEntry(WidgetTester tester, String label) async {
+    final target = find.text(label);
+    for (var i = 0; i < 10 && target.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+    }
+    if (target.evaluate().isNotEmpty) {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+    }
+    return target;
+  }
+
   testWidgets('hides home widgets entry on non-Android', (tester) async {
     await pumpToolsView(tester, isAndroid: false);
     final l = currentAppLocalizations;
-    expect(find.text(l.homeWidgets), findsNothing);
+    expect(await scrollToEntry(tester, l.homeWidgets), findsNothing);
   });
 
-  testWidgets('hides home widgets entry in safe mode on Android', (
+  testWidgets('hides home widgets entry in a Developer build on Android', (
     tester,
   ) async {
-    await pumpToolsView(tester, isAndroid: true, safeMode: true);
+    await pumpToolsView(tester, isAndroid: true, developerBuild: true);
     final l = currentAppLocalizations;
-    expect(find.text(l.homeWidgets), findsNothing);
+    expect(await scrollToEntry(tester, l.homeWidgets), findsNothing);
   });
 
   testWidgets('opens home widgets sheet and requests pin for every size', (
@@ -112,8 +130,9 @@ void main() {
     await pumpToolsView(tester, isAndroid: true);
     final l = currentAppLocalizations;
 
-    expect(find.text(l.homeWidgets), findsOneWidget);
-    await tester.tap(find.text(l.homeWidgets));
+    final entry = await scrollToEntry(tester, l.homeWidgets);
+    expect(entry, findsOneWidget);
+    await tester.tap(entry);
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeWidgetsSheet), findsOneWidget);
@@ -147,7 +166,8 @@ void main() {
     await pumpToolsView(tester, isAndroid: true);
     final l = currentAppLocalizations;
 
-    await tester.tap(find.text(l.homeWidgets));
+    final entry = await scrollToEntry(tester, l.homeWidgets);
+    await tester.tap(entry);
     await tester.pumpAndSettle();
     expect(find.text(l.homeWidgetPinUnsupported), findsOneWidget);
 

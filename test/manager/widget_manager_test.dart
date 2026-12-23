@@ -139,14 +139,14 @@ void main() {
   }
 
   ProviderContainer createContainer({
-    bool safeMode = false,
+    bool developerBuild = false,
     List<Profile> profiles = const [],
     int? currentProfileId,
     bool initialized = true,
   }) {
     return ProviderContainer(
       overrides: [
-        safeModeProvider.overrideWithValue(safeMode),
+        isDeveloperBuildProvider.overrideWithValue(developerBuild),
         coreHandlerProvider.overrideWithValue(mocks.controller),
         profilesProvider.overrideWith(() => TestProfiles(profiles)),
         currentProfileIdProvider.overrideWithBuild((_, _) => currentProfileId),
@@ -198,9 +198,9 @@ void main() {
     expect(find.byType(SizedBox), findsOneWidget);
   });
 
-  testWidgets('does nothing in safe mode', (tester) async {
+  testWidgets('does nothing in a Developer build', (tester) async {
     container = createContainer(
-      safeMode: true,
+      developerBuild: true,
       profiles: [buildProfile()],
       currentProfileId: 1,
     );

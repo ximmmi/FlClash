@@ -83,7 +83,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -91,7 +92,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -9500,6 +9503,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not generated'**
   String get mitmTrustNotGenerated;
+
+  /// No description provided for @customBuildUpdateTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates for this custom build retain the desktop tray panel and Android home screen widgets.'**
+  String get customBuildUpdateTip;
+
+  /// No description provided for @stopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping…'**
+  String get stopping;
+
+  /// No description provided for @noProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile'**
+  String get noProfile;
+
+  /// No description provided for @tapToStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start'**
+  String get tapToStart;
+
+  /// No description provided for @selectNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Select node'**
+  String get selectNode;
+
+  /// No description provided for @noNodesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No nodes available'**
+  String get noNodesAvailable;
+
+  /// No description provided for @openApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open FlClash'**
+  String get openApp;
+
+  /// No description provided for @homeWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Home screen widgets'**
+  String get homeWidgets;
+
+  /// No description provided for @homeWidgetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a widget size to pin it to your home screen.'**
+  String get homeWidgetsDesc;
+
+  /// No description provided for @homeWidget2x2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'2×2 Mini Dashboard'**
+  String get homeWidget2x2Title;
+
+  /// No description provided for @homeWidget2x2Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick toggle, live speed, outbound mode, and proxy control.'**
+  String get homeWidget2x2Desc;
+
+  /// No description provided for @homeWidget4x2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'4×2 Dashboard'**
+  String get homeWidget4x2Title;
+
+  /// No description provided for @homeWidget4x2Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Live traffic chart, connection status, uptime, and proxy control.'**
+  String get homeWidget4x2Desc;
+
+  /// No description provided for @homeWidget4x1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'4×1 Compact Bar'**
+  String get homeWidget4x1Title;
+
+  /// No description provided for @homeWidget4x1Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Single-row quick toggle, live speed, and proxy selector.'**
+  String get homeWidget4x1Desc;
+
+  /// No description provided for @homeWidgetPinRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget request sent to your home screen'**
+  String get homeWidgetPinRequested;
+
+  /// No description provided for @homeWidgetPinUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This launcher does not support in-app pinning. Add it manually from Android widgets on your home screen.'**
+  String get homeWidgetPinUnsupported;
 }
 
 class _AppLocalizationsDelegate

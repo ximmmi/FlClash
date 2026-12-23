@@ -64,7 +64,7 @@ void main() {
   test(
     'TUN failure keeps the menu checked but changes the color icon',
     () async {
-      final tray = AppTray.forPlatform(isMacOS: true, isWindows: false);
+      final tray = AppTray.forPlatform(isMacOS: false, isWindows: false);
       container.read(runTimeProvider.notifier).value = 1;
       container
           .read(appSettingProvider.notifier)

@@ -431,6 +431,7 @@ void main() {
       () async {
         debugDefaultTargetPlatformOverride = TargetPlatform.windows;
         final windows = AppTray.forPlatform(isMacOS: false, isWindows: true);
+        expect(windows.listsGroups, isTrue);
         await update(
           _trayState(
             isStart: true,

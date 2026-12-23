@@ -250,6 +250,7 @@ jobs:
           checksums = manifest["checksums"]
           raw_version = tag.removeprefix("v")
           base_version, _, build_number = raw_version.partition("+")
+          upstream_tag = f"v{base_version}"
           date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
           commit_id = subprocess.check_output(
               ["git", "rev-parse", "--short=8", "HEAD"], text=True
@@ -260,6 +261,64 @@ jobs:
               else "未配置仓库发布密钥，本次使用临时密钥签名（覆盖旧签名版本前需先卸载）。"
           )
 
+          group_titles = {
+              "breaking": "Breaking Changes",
+              "feat": "Features",
+              "fix": "Bug Fixes",
+              "perf": "Performance",
+              "revert": "Reverts",
+          }
+          group_order = list(group_titles.keys())
+
+          upstream_version = None
+          changelog_path = Path("changelog.json")
+          if changelog_path.is_file():
+              upstream_changelog = json.loads(
+                  changelog_path.read_text(encoding="utf-8")
+              )
+              for item in upstream_changelog.get("versions", []):
+                  if (
+                      item.get("tag") == upstream_tag
+                      or item.get("version") == base_version
+                  ):
+                      upstream_version = item
+                      break
+
+          upstream_groups = []
+          if upstream_version:
+              for group in upstream_version.get("groups", []):
+                  group_type = group.get("type")
+                  entries = []
+                  for entry in group.get("entries", []):
+                      text = entry.get("text")
+                      if not text:
+                          continue
+                      normalized = {
+                          "id": str(entry.get("id") or commit_id),
+                          "text": text,
+                      }
+                      if entry.get("scope"):
+                          normalized["scope"] = entry["scope"]
+                      entries.append(normalized)
+                  if group_type in group_titles and entries:
+                      upstream_groups.append({"type": group_type, "entries": entries})
+
+          custom_entries = [
+              {
+                  "id": commit_id,
+                  "scope": "custom",
+                  "text": f"基于上游官方 {upstream_tag} 构建，保留桌面托盘面板（macOS / Windows）与 Android 桌面小组件（2×2、4×2、4×1）",
+              },
+          ]
+
+          merged_by_type = {g["type"]: list(g["entries"]) for g in upstream_groups}
+          merged_by_type["feat"] = custom_entries + merged_by_type.get("feat", [])
+          merged_groups = [
+              {"type": gtype, "entries": merged_by_type[gtype]}
+              for gtype in group_order
+              if merged_by_type.get(gtype)
+          ]
+
           changelog_json = {
               "schemaVersion": 2,
               "versions": [
@@ -268,55 +327,65 @@ jobs:
                       "tag": tag,
                       "date": date_str,
                       "prerelease": False,
-                      "groups": [
-                          {
-                              "type": "feat",
-                              "entries": [
-                                  {
-                                      "id": commit_id,
-                                      "scope": "upstream",
-                                      "text": f"同步上游官方 v{base_version}（Concord Rust 内核、官方内置流量统计 usage、Tailscale、MITM、请求分析与界面更新）",
-                                  },
-                                  {
-                                      "id": commit_id,
-                                      "scope": "tray",
-                                      "text": "保留定制版 macOS 菜单栏面板与 Windows 托盘面板",
-                                  },
-                                  {
-                                      "id": commit_id,
-                                      "scope": "android",
-                                      "text": "保留定制版 Android 桌面小组件（2×2、4×2、4×1）并适配 Concord 实时流量流",
-                                  },
-                              ],
-                          }
-                      ],
+                      "groups": merged_groups,
                   }
               ],
           }
 
           changelog_payload = json.dumps(
               changelog_json, ensure_ascii=False, separators=(",", ":")
-          )
-          body = textwrap.dedent(
-              f"""\
-              ## 定制版更新
+          ).replace(">", r"\u003e")
 
-              - 同步上游官方 `v{base_version}` 全部能力：切换至 Concord Rust 内核，优先采用官方内置「流量统计（usage）」功能（支持按应用/域名/节点统计与占比环图），并包含 Tailscale、MITM 模块、请求路由与时间线、代理组搜索与界面优化。
-              - 保留定制版桌面能力：macOS 菜单栏面板与 Windows 托盘面板（实时网速、代理组展开动效、延迟测试与主题联动）。
-              - 保留定制版 Android 能力：2×2、4×2、4×1 桌面小组件，已适配 Concord 实时流量推送与 `v{base_version}` 服务状态机。
+          upstream_lines = []
+          if upstream_groups:
+              for group in upstream_groups:
+                  upstream_lines.append(f"### {group_titles[group['type']]}")
+                  for entry in group["entries"]:
+                      scope = entry.get("scope")
+                      prefix = f"**{scope}** " if scope else ""
+                      upstream_lines.append(f"- {prefix}{entry['text']}")
+                  upstream_lines.append("")
+          else:
+              upstream_lines.append(
+                  f"- 详见上游官方发布说明：[{upstream_tag}](https://github.com/concord-net/FlClash/releases/tag/{upstream_tag})"
+              )
+              upstream_lines.append("")
 
-              ## 安装包
+          upstream_section = "\n".join(upstream_lines).rstrip()
 
-              - macOS：Apple Silicon (`macos-arm64`) 和 Intel (`macos-amd64`) DMG。应用采用临时签名，首次打开可能出现系统安全提示。
-              - Windows x64：安装版 (`windows-amd64-setup.exe`) 和便携 ZIP (`windows-amd64-portable.zip`)。
-              - Android：arm64 (`android-arm64`)、armv7 (`android-armv7`) 和 x86_64 (`android-amd64`) APK，{signing_note}
+          body = (
+              textwrap.dedent(
+                  f"""\
+                  ## 定制版说明
 
-              安装包的 SHA-256 校验值见 `{checksums}`。
+                  - 基于上游官方 [`{upstream_tag}`](https://github.com/concord-net/FlClash/releases/tag/{upstream_tag}) 构建。
+                  - 保留定制版桌面能力：macOS 菜单栏面板与 Windows 托盘面板（实时网速、代理组展开动效、延迟测试与主题联动）。
+                  - 保留定制版 Android 能力：2×2、4×2、4×1 桌面小组件。
+                  - 保留定制版更新渠道（检测并下载 `ximmmi/FlClash` 发布包）。
 
-              <!-- flclash:changelog:json
-              {changelog_payload}
-              -->
-              """
+                  ## 上游 {upstream_tag} 更新日志
+
+                  """
+              )
+              + upstream_section
+              + "\n\n"
+              + textwrap.dedent(
+                  f"""\
+                  完整变更记录见上游 [{upstream_tag} Release](https://github.com/concord-net/FlClash/releases/tag/{upstream_tag}) 与 [CHANGELOG.md](https://github.com/concord-net/FlClash/blob/{upstream_tag}/CHANGELOG.md)。
+
+                  ## 安装包
+
+                  - macOS：Apple Silicon (`macos-arm64`) 和 Intel (`macos-amd64`) DMG。应用采用临时签名，首次打开可能出现系统安全提示。
+                  - Windows x64：安装版 (`windows-amd64-setup.exe`) 和便携 ZIP (`windows-amd64-portable.zip`)。
+                  - Android：arm64 (`android-arm64`)、armv7 (`android-armv7`) 和 x86_64 (`android-amd64`) APK，{signing_note}
+
+                  安装包的 SHA-256 校验值见 `{checksums}`。
+
+                  <!-- flclash:changelog:json
+                  {changelog_payload}
+                  -->
+                  """
+              )
           )
           Path("release.md").write_text(body, encoding="utf-8")
           title = (

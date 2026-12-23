@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -5476,4 +5477,62 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Non généré';
+
+  @override
+  String get customBuildUpdateTip =>
+      'Les mises à jour de cette version personnalisée conservent le panneau de la barre d\'état du bureau et les widgets d\'écran d\'accueil Android.';
+
+  @override
+  String get stopping => 'Arrêt…';
+
+  @override
+  String get noProfile => 'Aucun profil';
+
+  @override
+  String get tapToStart => 'Appuyez pour démarrer';
+
+  @override
+  String get selectNode => 'Sélectionner un nœud';
+
+  @override
+  String get noNodesAvailable => 'Aucun nœud disponible';
+
+  @override
+  String get openApp => 'Ouvrir FlClash';
+
+  @override
+  String get homeWidgets => 'Widgets d\'écran d\'accueil';
+
+  @override
+  String get homeWidgetsDesc =>
+      'Appuyez sur une taille de widget pour l\'épingler sur l\'écran d\'accueil.';
+
+  @override
+  String get homeWidget2x2Title => '2×2 Mini tableau de bord';
+
+  @override
+  String get homeWidget2x2Desc =>
+      'Interrupteur rapide, débit en direct, mode et choix de nœud.';
+
+  @override
+  String get homeWidget4x2Title => '4×2 Tableau de bord';
+
+  @override
+  String get homeWidget4x2Desc =>
+      'Graphique de trafic, statut, durée de connexion et choix de nœud.';
+
+  @override
+  String get homeWidget4x1Title => '4×1 Barre compacte';
+
+  @override
+  String get homeWidget4x1Desc =>
+      'Barre compacte avec interrupteur, débit et sélection de nœud.';
+
+  @override
+  String get homeWidgetPinRequested =>
+      'Demande d\'ajout envoyée à l\'écran d\'accueil';
+
+  @override
+  String get homeWidgetPinUnsupported =>
+      'Ce lanceur ne prend pas en charge l\'épinglage depuis l\'application. Ajoutez-le manuellement depuis les widgets Android sur votre écran d\'accueil.';
 }

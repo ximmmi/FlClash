@@ -18,13 +18,8 @@ import 'package:tray_panel/tray_panel.dart';
 
 class TrayManager extends ConsumerStatefulWidget {
   final Widget child;
-  final AppTray? tray;
 
-  const TrayManager({
-    super.key,
-    required this.child,
-    @visibleForTesting this.tray,
-  });
+  const TrayManager({super.key, required this.child});
 
   @override
   ConsumerState<TrayManager> createState() => _TrayManagerState();
@@ -38,8 +33,6 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
   bool _isUpdating = false;
   bool _hasPendingUpdate = false;
   bool _isPanelVisible = false;
-
-  AppTray? get _tray => widget.tray ?? appTray;
 
   @override
   void initState() {
@@ -58,10 +51,10 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
         (trayPort?.listsGroups ?? false)) {
       ref.listenManual(trayDelaysProvider, (_, _) => _requestUpdate());
     }
-    if (_tray?.isMacOS ?? system.isMacOS) {
+    if (system.isMacOS) {
       ref.listenManual(trayTitleStateProvider, (_, next) {
         _reportFailure(
-          _tray?.updateTitle(
+          appTray?.updateTitle(
             showTrayTitle: next.showTrayTitle,
             traffic: next.traffic,
           ),
@@ -172,7 +165,7 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
       return;
     }
     _reportFailure(
-      _tray?.updatePanel(
+      appTray?.updatePanel(
         trayState: ref.read(trayStateProvider),
         read: ref.read,
       ),
@@ -185,7 +178,7 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
     }
     final current =
         traffic ?? ref.read(trafficsProvider).list.safeLast(const Traffic());
-    _reportFailure(_tray?.updatePanelTraffic(current));
+    _reportFailure(appTray?.updatePanelTraffic(current));
   }
 
   void _reportFailure(Future<void>? operation) {
@@ -233,7 +226,7 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
       case TrayPanelVisibilityChanged(:final visible):
         _handlePanelVisibilityChanged(visible);
       case TrayPanelAction():
-        _tray?.handlePanelAction(event, read: ref.read);
+        appTray?.handlePanelAction(event, read: ref.read);
     }
   }
 

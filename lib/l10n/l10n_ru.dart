@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'l10n.dart';
 
 // ignore_for_file: type=lint
@@ -5422,4 +5423,62 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mitmTrustNotGenerated => 'Не создан';
+
+  @override
+  String get customBuildUpdateTip =>
+      'Обновления этой пользовательской сборки сохраняют панель трея на рабочем столе и виджеты главного экрана Android.';
+
+  @override
+  String get stopping => 'Остановка…';
+
+  @override
+  String get noProfile => 'Нет профиля';
+
+  @override
+  String get tapToStart => 'Нажмите для запуска';
+
+  @override
+  String get selectNode => 'Выберите узел';
+
+  @override
+  String get noNodesAvailable => 'Нет доступных узлов';
+
+  @override
+  String get openApp => 'Открыть FlClash';
+
+  @override
+  String get homeWidgets => 'Виджеты рабочего стола';
+
+  @override
+  String get homeWidgetsDesc =>
+      'Нажмите на размер виджета, чтобы добавить его на рабочий стол.';
+
+  @override
+  String get homeWidget2x2Title => '2×2 Мини-панель';
+
+  @override
+  String get homeWidget2x2Desc =>
+      'Быстрый переключатель, скорость, режим и выбор узла.';
+
+  @override
+  String get homeWidget4x2Title => '4×2 Панель';
+
+  @override
+  String get homeWidget4x2Desc =>
+      'График трафика, статус, время работы и выбор узла.';
+
+  @override
+  String get homeWidget4x1Title => '4×1 Компактная панель';
+
+  @override
+  String get homeWidget4x1Desc =>
+      'Компактная строка с переключателем, скоростью и выбором узла.';
+
+  @override
+  String get homeWidgetPinRequested =>
+      'Запрос на добавление виджета отправлен на рабочий стол';
+
+  @override
+  String get homeWidgetPinUnsupported =>
+      'Текущий лаунчер не поддерживает добавление из приложения. Добавьте виджет вручную в разделе виджетов Android на рабочем столе.';
 }
