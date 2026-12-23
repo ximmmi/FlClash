@@ -83,8 +83,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -92,9 +91,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -726,6 +723,12 @@ abstract class AppLocalizations {
   /// **'Update'**
   String get update;
 
+  /// No description provided for @updatingProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating profiles'**
+  String get updatingProfiles;
+
   /// No description provided for @add.
   ///
   /// In en, this message translates to:
@@ -1050,17 +1053,23 @@ abstract class AppLocalizations {
   /// **'System proxy'**
   String get systemProxy;
 
-  /// No description provided for @safeMode.
+  /// No description provided for @systemProxyFailed.
   ///
   /// In en, this message translates to:
-  /// **'Safe mode'**
-  String get safeMode;
+  /// **'Failed to set the system proxy: {reason}'**
+  String systemProxyFailed(Object reason);
 
-  /// No description provided for @safeModeAppTitle.
+  /// No description provided for @developerNoSystemChanges.
   ///
   /// In en, this message translates to:
-  /// **'{appName} (Safe mode)'**
-  String safeModeAppTitle(Object appName);
+  /// **'Does not change system settings'**
+  String get developerNoSystemChanges;
+
+  /// No description provided for @developerAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{appName} Developer'**
+  String developerAppTitle(Object appName);
 
   /// No description provided for @project.
   ///
@@ -3582,12 +3591,6 @@ abstract class AppLocalizations {
   /// **'None'**
   String get none;
 
-  /// No description provided for @advancedConfig.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced configuration'**
-  String get advancedConfig;
-
   /// No description provided for @addRule.
   ///
   /// In en, this message translates to:
@@ -3617,6 +3620,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom exit'**
   String get customExit;
+
+  /// No description provided for @existingExits.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing exits'**
+  String get existingExits;
 
   /// No description provided for @inputExitName.
   ///
@@ -4446,12 +4455,6 @@ abstract class AppLocalizations {
   /// **'Custom'**
   String get customProfile;
 
-  /// No description provided for @customResources.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom'**
-  String get customResources;
-
   /// No description provided for @unknownNetworkError.
   ///
   /// In en, this message translates to:
@@ -4601,6 +4604,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delay test'**
   String get delayTest;
+
+  /// No description provided for @testingDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing latency'**
+  String get testingDelay;
 
   /// No description provided for @proxyGroupEmpty.
   ///
@@ -5123,6 +5132,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A DSCP mark cannot exceed 63'**
   String get invalidDscpContent;
+
+  /// No description provided for @vpnAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'{family} CIDR'**
+  String vpnAddress(Object family);
+
+  /// No description provided for @invalidVpnAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid {family} address and prefix.'**
+  String invalidVpnAddress(Object family);
+
+  /// No description provided for @vpnAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep custom addresses outside the fake-ip range.'**
+  String get vpnAddressHint;
+
+  /// No description provided for @vpnAddressSpace4.
+  ///
+  /// In en, this message translates to:
+  /// **'IP and DNS (+1) need two usable hosts.'**
+  String get vpnAddressSpace4;
+
+  /// No description provided for @vpnAddressSpace6.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS (+1) falls outside this subnet.'**
+  String get vpnAddressSpace6;
 
   /// No description provided for @invalidCidrContent.
   ///
@@ -7134,6 +7173,12 @@ abstract class AppLocalizations {
   /// **'used'**
   String get usedShort;
 
+  /// No description provided for @proxyGroupsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get proxyGroupsShort;
+
   /// No description provided for @profileUpdatedAt.
   ///
   /// In en, this message translates to:
@@ -7986,11 +8031,11 @@ abstract class AppLocalizations {
   /// **'The module requires {requirement}, which this device does not meet; it may not work as intended.'**
   String mitmModuleRequirementTip(Object requirement);
 
-  /// No description provided for @mitmExitModules.
+  /// No description provided for @mitmExitProfileNote.
   ///
   /// In en, this message translates to:
-  /// **'From modules: {modules}'**
-  String mitmExitModules(Object modules);
+  /// **'This setting applies only to “{name}”. Each profile has its own setting.'**
+  String mitmExitProfileNote(Object name);
 
   /// No description provided for @mitmModuleRiskTitle.
   ///
@@ -8370,6 +8415,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t read this module\'s hosts'**
   String get mitmModuleHostsUnread;
 
+  /// No description provided for @mitmModuleReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read: {error}'**
+  String mitmModuleReadFailed(Object error);
+
+  /// No description provided for @mitmModuleFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Module file not found'**
+  String get mitmModuleFileMissing;
+
   /// No description provided for @skipServerCertVerify.
   ///
   /// In en, this message translates to:
@@ -8477,6 +8534,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update could not be installed. You can download it from the release page instead.'**
   String get updateInstallFailed;
+
+  /// No description provided for @updateInstallPermissionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission needed'**
+  String get updateInstallPermissionRequired;
+
+  /// No description provided for @updateInstallPermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'FlClash is not allowed to install apps yet, so Android would block this update. Turn on \"Install unknown apps\" for FlClash in system settings, then come back and install the update.'**
+  String get updateInstallPermissionDesc;
 
   /// No description provided for @updateNotVerified.
   ///
@@ -8844,12 +8913,6 @@ abstract class AppLocalizations {
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
 
-  /// No description provided for @meshNetworks.
-  ///
-  /// In en, this message translates to:
-  /// **'Mesh network'**
-  String get meshNetworks;
-
   /// No description provided for @enableTailscale.
   ///
   /// In en, this message translates to:
@@ -8921,6 +8984,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tailscale will connect automatically when the FlClash service starts.'**
   String get tailnetStartHint;
+
+  /// No description provided for @tailnetSuspendedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tailscale will connect automatically when FlClash is no longer suspended.'**
+  String get tailnetSuspendedDesc;
 
   /// No description provided for @tailnetRetryHint.
   ///
@@ -9011,6 +9080,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Routing'**
   String get tailnetRouting;
+
+  /// No description provided for @tailnetInboundPorts.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbound ports'**
+  String get tailnetInboundPorts;
+
+  /// No description provided for @tailnetInboundPortsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices on your tailnet can reach these ports of this device through its Tailscale address.'**
+  String get tailnetInboundPortsNote;
+
+  /// No description provided for @tailnetInboundPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter ports from 1 to 65535, separated by commas.'**
+  String get tailnetInboundPortInvalid;
+
+  /// No description provided for @tailnetInboundTcpReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'TCP port 1 is used by Tailscale.'**
+  String get tailnetInboundTcpReserved;
 
   /// No description provided for @tailnetOfficial.
   ///
@@ -9155,12 +9248,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The exit node only carries traffic that rules or proxy groups send to TAILSCALE.'**
   String get meshExitNodeNote;
-
-  /// No description provided for @meshSubnetBypassNote.
-  ///
-  /// In en, this message translates to:
-  /// **'While private addresses are bypassed, subnet routes in 10.0.0.0/8 and 192.168.0.0/16 do not go through FlClash.'**
-  String get meshSubnetBypassNote;
 
   /// No description provided for @deviceName.
   ///
@@ -9360,107 +9447,59 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
   String ignoredInbounds(num count);
 
-  /// No description provided for @customBuildUpdateTip.
+  /// No description provided for @profileResources.
   ///
   /// In en, this message translates to:
-  /// **'Updates for this custom build retain the desktop tray panel and Android home screen widgets.'**
-  String get customBuildUpdateTip;
+  /// **'Profile resources'**
+  String get profileResources;
 
-  /// No description provided for @stopping.
+  /// No description provided for @resourcesBasic.
   ///
   /// In en, this message translates to:
-  /// **'Stopping…'**
-  String get stopping;
+  /// **'Basic'**
+  String get resourcesBasic;
 
-  /// No description provided for @noProfile.
+  /// No description provided for @resourcesAdvanced.
   ///
   /// In en, this message translates to:
-  /// **'No profile'**
-  String get noProfile;
+  /// **'Advanced'**
+  String get resourcesAdvanced;
 
-  /// No description provided for @tapToStart.
+  /// No description provided for @coreGroup.
   ///
   /// In en, this message translates to:
-  /// **'Tap to start'**
-  String get tapToStart;
+  /// **'Core'**
+  String get coreGroup;
 
-  /// No description provided for @selectNode.
+  /// No description provided for @mitmTrustUnknown.
   ///
   /// In en, this message translates to:
-  /// **'Select node'**
-  String get selectNode;
+  /// **'Status unknown'**
+  String get mitmTrustUnknown;
 
-  /// No description provided for @noNodesAvailable.
+  /// No description provided for @certificate.
   ///
   /// In en, this message translates to:
-  /// **'No nodes available'**
-  String get noNodesAvailable;
+  /// **'Certificate'**
+  String get certificate;
 
-  /// No description provided for @openApp.
+  /// No description provided for @mitmNoCertificateTip.
   ///
   /// In en, this message translates to:
-  /// **'Open FlClash'**
-  String get openApp;
+  /// **'Decrypting HTTPS needs a root certificate that FlClash generates on this device.'**
+  String get mitmNoCertificateTip;
 
-  /// No description provided for @homeWidgets.
+  /// No description provided for @generate.
   ///
   /// In en, this message translates to:
-  /// **'Home screen widgets'**
-  String get homeWidgets;
+  /// **'Generate'**
+  String get generate;
 
-  /// No description provided for @homeWidgetsDesc.
+  /// No description provided for @mitmTrustNotGenerated.
   ///
   /// In en, this message translates to:
-  /// **'Tap a widget size to pin it to your home screen.'**
-  String get homeWidgetsDesc;
-
-  /// No description provided for @homeWidget2x2Title.
-  ///
-  /// In en, this message translates to:
-  /// **'2×2 Mini Dashboard'**
-  String get homeWidget2x2Title;
-
-  /// No description provided for @homeWidget2x2Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick toggle, live speed, outbound mode, and proxy control.'**
-  String get homeWidget2x2Desc;
-
-  /// No description provided for @homeWidget4x2Title.
-  ///
-  /// In en, this message translates to:
-  /// **'4×2 Dashboard'**
-  String get homeWidget4x2Title;
-
-  /// No description provided for @homeWidget4x2Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Live traffic chart, connection status, uptime, and proxy control.'**
-  String get homeWidget4x2Desc;
-
-  /// No description provided for @homeWidget4x1Title.
-  ///
-  /// In en, this message translates to:
-  /// **'4×1 Compact Bar'**
-  String get homeWidget4x1Title;
-
-  /// No description provided for @homeWidget4x1Desc.
-  ///
-  /// In en, this message translates to:
-  /// **'Single-row quick toggle, live speed, and proxy selector.'**
-  String get homeWidget4x1Desc;
-
-  /// No description provided for @homeWidgetPinRequested.
-  ///
-  /// In en, this message translates to:
-  /// **'Widget request sent to your home screen'**
-  String get homeWidgetPinRequested;
-
-  /// No description provided for @homeWidgetPinUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'This launcher does not support in-app pinning. Add it manually from Android widgets on your home screen.'**
-  String get homeWidgetPinUnsupported;
+  /// **'Not generated'**
+  String get mitmTrustNotGenerated;
 }
 
 class _AppLocalizationsDelegate

@@ -13,7 +13,7 @@ import 'package:fl_clash/providers/state.dart';
 import 'package:fl_clash/providers/tray_panel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rust_api/tray.dart';
+import 'package:native/tray.dart';
 import 'package:tray_panel/tray_panel.dart';
 
 class TrayManager extends ConsumerStatefulWidget {

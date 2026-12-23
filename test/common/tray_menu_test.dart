@@ -16,7 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
-import 'package:rust_api/tray.dart';
+import 'package:native/tray.dart';
 import 'package:tray_panel/tray_panel.dart';
 
 import '../helpers/app_paths.dart';
@@ -47,7 +47,7 @@ TrayState _trayState({
   bool autoLaunch = false,
   bool showTrayTitle = false,
   bool monochromeTrayIcon = true,
-  bool safeMode = false,
+  bool developerBuild = false,
   Mode mode = Mode.rule,
   List<Group> groups = const [],
   Map<String, String> selectedNames = const {},
@@ -59,12 +59,13 @@ TrayState _trayState({
     autoLaunch: autoLaunch,
     systemProxy: systemProxy,
     tunEnable: tunEnable,
+    tunActive: tunEnable,
     isStart: isStart,
     groups: groups,
     selectedNames: selectedNames,
     showTrayTitle: showTrayTitle,
     monochromeTrayIcon: monochromeTrayIcon,
-    safeMode: safeMode,
+    developerBuild: developerBuild,
     hotKeys: hotKeys,
   );
 }
@@ -257,9 +258,9 @@ void main() {
     expect(panel['systemProxy'], isTrue);
   });
 
-  group('safe mode', () {
+  group('Developer build', () {
     test('keeps the slim menu and marks safeMode in panel state', () async {
-      await update(_trayState(isStart: true, safeMode: true));
+      await update(_trayState(isStart: true, developerBuild: true));
 
       final labels = _labels(showCall());
       final l10n = currentAppLocalizations;
@@ -274,12 +275,15 @@ void main() {
       expect(lastPanelState()?['safeMode'], isTrue);
     });
 
-    test('names the mode in the tooltip and ships the safe icon', () async {
-      await update(_trayState(isStart: true, safeMode: true));
+    test('names the build in the tooltip and ships the bug icon', () async {
+      await update(_trayState(isStart: true, developerBuild: true));
 
       final content = showCall()!;
       final l10n = currentAppLocalizations;
-      expect(content.toolTip, '$appName (${l10n.safeMode})');
+      expect(
+        content.toolTip,
+        '${l10n.developerAppTitle(appName)}\n${l10n.developerNoSystemChanges}',
+      );
       expect(
         content.image.pngs.first,
         File('assets/images/tray/macos/status_4.png').readAsBytesSync(),

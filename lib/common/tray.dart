@@ -6,8 +6,8 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:native/tray.dart';
 import 'package:prism_ui/prism_ui.dart';
-import 'package:rust_api/tray.dart';
 import 'package:tray_panel/tray_panel.dart';
 
 import 'app_localizations.dart';
@@ -73,11 +73,11 @@ class AppTray implements TrayPort {
   String getTrayIcon({
     required bool isStart,
     required bool tunEnable,
-    required bool safeMode,
+    required bool developerBuild,
     bool monochrome = true,
   }) {
     final status = switch ((
-      safeMode,
+      developerBuild,
       _isTemplate(monochrome) || !isStart,
       tunEnable,
     )) {
@@ -115,15 +115,16 @@ class AppTray implements TrayPort {
         icon: TrayIcon.asset(
           getTrayIcon(
             isStart: trayState.isStart && !trayState.suspended,
-            tunEnable: trayState.tunEnable,
-            safeMode: trayState.safeMode,
+            tunEnable: trayState.tunActive,
+            developerBuild: trayState.developerBuild,
             monochrome: trayState.monochromeTrayIcon,
           ),
           isTemplate: _isTemplate(trayState.monochromeTrayIcon),
           size: isMacOS ? 18 : 16,
         ),
-        toolTip: trayState.safeMode
-            ? currentAppLocalizations.safeModeAppTitle(appName)
+        toolTip: trayState.developerBuild
+            ? '${appTitle(developerBuild: true)}\n'
+                  '${currentAppLocalizations.developerNoSystemChanges}'
             : appName,
         menu: _buildMenu(trayState: trayState, read: read),
       ),
@@ -189,7 +190,7 @@ class AppTray implements TrayPort {
     return TrayPanelState(
       isStart: trayState.isStart,
       suspended: trayState.suspended,
-      safeMode: trayState.safeMode,
+      safeMode: trayState.developerBuild,
       mode: trayState.mode.name,
       tunEnable: trayState.tunEnable,
       systemProxy: trayState.systemProxy,
