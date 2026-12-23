@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 2,
+  "versions": [
+    {
+      "version": "0.9.7",
+      "tag": "v0.9.7",
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "16ffb0a",
+              "scope": "profiles",
+              "text": "覆写脚本现在可直接读取已下载的原始订阅内容，并在脚本执行后再移除不可信的入站配置"
+            },
+            {
+              "id": "559cca2",
+              "scope": "concord",
+              "text": "配置预览按实际生效顺序展示字段，并将规则列表放在最后"
+            },
+            {
+              "id": "98b200b",
+              "scope": "theme",
+              "text": "主题页面在预览旁直接显示当前字体与样式"
+            },
+            {
+              "id": "1d506f1",
+              "scope": "tun",
+              "text": "TUN 授权失败时保留已保存的开关偏好，同时彩色托盘图标保持正常状态显示"
+            },
+            {
+              "id": "107e70b",
+              "scope": "android",
+              "text": "支持自定义 Android VPN 网段地址，并在与 Fake-IP 网段重叠时给出提示"
+            },
+            {
+              "id": "9c1feef",
+              "scope": "concord",
+              "text": "macOS TUN 不再将自身 DNS 地址作为系统上游 DNS"
+            },
+            {
+              "id": "1bb2286",
+              "scope": "concord",
+              "text": "系统 hosts 条目支持匹配带末尾点号（.）的域名"
+            },
+            {
+              "id": "66b7bab",
+              "scope": "profiles",
+              "text": "配置的规则或映射出口引用不存在的代理时将明确拒绝，不再静默回退"
+            },
+            {
+              "id": "ed78bb8",
+              "scope": "profiles",
+              "text": "在规则表单内可直接从当前配置已有的策略组和节点中选择目标代理"
+            },
+            {
+              "id": "be46fcc",
+              "scope": "tools",
+              "text": "工具页按核心、MITM 与设置分组展示，并将证书管理移至独立弹窗"
+            },
+            {
+              "id": "8fbbe3a",
+              "scope": "refresh",
+              "text": "支持下拉更新订阅或刷新代理页（附带加载动效与无障碍读屏反馈），并可从顶栏直接打开配置资源"
+            },
+            {
+              "id": "3346d4c",
+              "scope": "usage",
+              "text": "流量统计柱状图与节点占比环图在日/周/月视图切换时具备平滑过渡动画，中途切换也能保持流畅衔接"
+            },
+            {
+              "id": "beb879f",
+              "scope": "profiles",
+              "text": "配置构建、脚本执行与校验统一交由内核完成"
+            },
+            {
+              "id": "059f633",
+              "scope": "icon",
+              "text": "重绘应用图标（更纯净的浅色背景），新增 Android 启动页与珊瑚色桌面快捷方式图标，并将默认主题色与图标保持一致"
+            },
+            {
+              "id": "1f42f39",
+              "scope": "dashboard",
+              "text": "仪表盘出口地区切换时，国旗图标新增球面翻转动画"
+            },
+            {
+              "id": "e143ebd",
+              "scope": "tailscale",
+              "text": "支持在「Tailscale > 入站端口」中配置列表，允许 tailnet 内其他设备访问本机指定的 TCP/UDP 端口"
+            },
+            {
+              "id": "1036011",
+              "scope": "mitm",
+              "text": "支持在 MITM 模块详情页直接配置该模块的出口代理"
+            },
+            {
+              "id": "8582ae7",
+              "scope": "mitm",
+              "text": "MITM 模块列表可显示读取失败原因，并支持直接重新加载而无需先关闭再开启"
+            },
+            {
+              "id": "66ef66f",
+              "scope": "concord",
+              "text": "智能策略组会自动避开间歇性变慢的节点"
+            },
+            {
+              "id": "53616ff",
+              "scope": "concord",
+              "text": "配置了 dialer-proxy 的 Tailscale 节点仅通过该前置代理发送控制与 DERP 流量"
+            },
+            {
+              "id": "180e3ed",
+              "scope": "concord",
+              "text": "桌面 Linux 支持 TUN 自动重定向（auto-redirect），并可按 MAC 地址跳过指定设备"
+            },
+            {
+              "id": "3f406e8",
+              "scope": "concord",
+              "text": "内置 Tailscale 升级至 1.106.3"
+            },
+            {
+              "id": "b614879",
+              "scope": "concord",
+              "text": "OpenVPN 节点兼容旧版 v1 与 v2 客户端证书"
+            },
+            {
+              "id": "eef933b",
+              "scope": "concord",
+              "text": "更新 Firefox 与 Safari 的 TLS 指纹"
+            },
+            {
+              "id": "f277735",
+              "scope": "concord",
+              "text": "解析配置时完整报告所有类型错误的字段"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "8817fa5",
+              "scope": "tun",
+              "text": "系统代理设置失败时显示具体失败原因"
+            },
+            {
+              "id": "4ef1b1e",
+              "scope": "mitm",
+              "text": "修复 Android 端 MITM 模块路由排除规则不生效的问题"
+            },
+            {
+              "id": "38c1140",
+              "scope": "dns",
+              "text": "DNS 覆写与模块改为整体替换 nameserver 列表，且清空 nameserver 覆写不再导致配置损坏"
+            },
+            {
+              "id": "023c271",
+              "scope": "ui",
+              "text": "统一分组页面与底部弹窗的区块容器及间距样式，并在弹窗右上角展示加载状态"
+            },
+            {
+              "id": "3f78ffd",
+              "scope": "concord",
+              "text": "修复切换网络后部分连接中断的问题"
+            },
+            {
+              "id": "7bf3f29",
+              "scope": "concord",
+              "text": "修复部分订阅节点无法连接的问题（WS REALITY、Trojan over WS、ECH、SSH 主机密钥）"
+            },
+            {
+              "id": "be1c092",
+              "scope": "concord",
+              "text": "配置应用失败时改为拒绝连接，避免流量意外直连"
+            },
+            {
+              "id": "8456736",
+              "scope": "sheet",
+              "text": "优化键盘收起过程中弹窗页面切换的流畅度"
+            },
+            {
+              "id": "d6236aa",
+              "scope": "concord",
+              "text": "修复服务端轮换密钥后 ECH 节点失效的问题，且仅从证书匹配公开域名的服务端获取新密钥"
+            },
+            {
+              "id": "c982039",
+              "scope": "android",
+              "text": "修复 Android VPN 授权弹窗残留或导致快捷设置磁贴无响应的问题"
+            },
+            {
+              "id": "eebd621",
+              "scope": "network",
+              "text": "连接分流 VPN 或新增网络适配器时不再中断现有连接"
+            },
+            {
+              "id": "0431d73",
+              "scope": "profiles",
+              "text": "自定义配置不再将未归属任何策略组的节点作为可选出口"
+            },
+            {
+              "id": "0e11fb8",
+              "scope": "ui",
+              "text": "修复液态玻璃菜单打开时闪烁及关闭时边框消失的问题"
+            },
+            {
+              "id": "c49d32f",
+              "scope": "update",
+              "text": "Android TV 上打开更新弹窗时默认聚焦「更新」或「下载」按钮"
+            },
+            {
+              "id": "49bab1c",
+              "scope": "tailscale",
+              "text": "当按需规则暂停 FlClash 时，Tailscale 状态显示为「已暂停」而非持续「连接中」"
+            },
+            {
+              "id": "4324c74",
+              "scope": "profiles",
+              "text": "恢复 Windows 与 Linux 端订阅更新默认 User-Agent 中的 FlClash 标识"
+            },
+            {
+              "id": "75e06da",
+              "scope": "concord",
+              "text": "修复使用 gRPC 或复用 XHTTP 的 VLESS、VMess、Trojan 节点在网络变化或休眠唤醒后短暂不可达的问题"
+            },
+            {
+              "id": "6965358",
+              "scope": "concord",
+              "text": "将 MITM 脚本返回的响应体计入响应体缓冲区上限"
+            },
+            {
+              "id": "caae2ce",
+              "scope": "concord",
+              "text": "拒绝损坏的 MRS 域名规则集，同时保持对旧版 mihomo 生成规则集的兼容"
+            },
+            {
+              "id": "1fbdd84",
+              "scope": "concord",
+              "text": "仅当系统 DNS 指向 TUN 自身时才回退使用 default-nameserver"
+            },
+            {
+              "id": "3eb1568",
+              "scope": "concord",
+              "text": "修复 TUN 链路 DNS 未在原设置网卡上正确恢复的问题"
+            },
+            {
+              "id": "de27f1e",
+              "scope": "concord",
+              "text": "修复 UDP 转发释放后仍占用资源的问题"
+            },
+            {
+              "id": "b129c6e",
+              "scope": "concord",
+              "text": "修复多个发送方等待满队列时 TUIC UDP 流量卡死的问题"
+            },
+            {
+              "id": "1eb8b2c",
+              "scope": "concord",
+              "text": "修复 AnyTLS 连接在已结束的空闲会话上卡死的问题"
+            },
+            {
+              "id": "8ecb5c4",
+              "scope": "app",
+              "text": "修复应用处于后台时系统切换深浅色主题导致崩溃并中断 VPN 的问题"
+            },
+            {
+              "id": "d7b30a4",
+              "scope": "theme",
+              "text": "移除与默认色相近的红色主题预设，原使用该预设的用户将自动切至默认主题"
+            },
+            {
+              "id": "9942714",
+              "scope": "macos",
+              "text": "优化 macOS 深色图标样式，采用深色底板并与浅色图标保持一致，消除白边与泛白光晕"
+            },
+            {
+              "id": "f00ba23",
+              "scope": "dashboard",
+              "text": "首页配置卡片统计项与卡片边缘对齐，并缩短代理组标签文案"
+            },
+            {
+              "id": "37fee42",
+              "scope": "concord",
+              "text": "修复两个核心同时启动时 Tailscale 加载失败的问题"
+            },
+            {
+              "id": "880b746",
+              "scope": "concord",
+              "text": "修复部分包含字符类的规则正则表达式被错误拒绝的问题"
+            },
+            {
+              "id": "4865bec",
+              "scope": "concord",
+              "text": "修复 Android 端临时 TUN 读取错误导致 VPN 停止或断流的问题"
+            },
+            {
+              "id": "9d30cfe",
+              "scope": "helper",
+              "text": "修复 Windows 覆盖升级旧版残留 Helper 服务后 TUN 授权失败的问题"
+            },
+            {
+              "id": "e95fa3b",
+              "scope": "android",
+              "text": "Android 应用内更新改为先请求安装应用权限，且取消安装时保留已下载的安装包"
+            },
+            {
+              "id": "41c03ce",
+              "scope": "linux",
+              "text": "Linux 端若此前将 FlClash 固定在任务栏或收藏夹，本次更新后需重新固定"
+            },
+            {
+              "id": "b1983d9",
+              "scope": "linux",
+              "text": "修复 Wayland 下 KDE Plasma 概览视图不显示应用图标的问题"
+            },
+            {
+              "id": "02daac7",
+              "scope": "tailscale",
+              "text": "Tailscale 设备列表改为显示管理后台设置的机器名称，而非系统主机名"
+            },
+            {
+              "id": "2aafd4b",
+              "scope": "rules",
+              "text": "开启 Tailscale 时，手动新增规则不再将 TAILSCALE 误判为无效策略"
+            },
+            {
+              "id": "588a82e",
+              "scope": "android",
+              "text": "Android VPN 隧道异常停止时展示具体停止原因"
+            },
+            {
+              "id": "b584297",
+              "scope": "android",
+              "text": "Android 网络未发生变化时保持现有连接不断开"
+            },
+            {
+              "id": "14a4a5b",
+              "scope": "focus",
+              "text": "修复主色按钮在键盘聚焦时焦点环不明显的问题"
+            },
+            {
+              "id": "f394f80",
+              "scope": "app",
+              "text": "修复长按 Escape 时同时关闭弹窗和编辑器查找栏的问题"
+            },
+            {
+              "id": "2755446",
+              "scope": "dashboard",
+              "text": "修复仪表盘状态提示关闭后键盘焦点误落到国旗徽章上的问题"
+            },
+            {
+              "id": "289548f",
+              "scope": "helper",
+              "text": "修复安装 Helper 服务后 Windows 局域网设备无法访问代理端口的问题"
+            },
+            {
+              "id": "250ac34",
+              "scope": "network",
+              "text": "修复开启 Teredo 的 Windows 系统每隔 30 秒全部连接断开的问题"
+            },
+            {
+              "id": "4b96085",
+              "scope": "helper",
+              "text": "TUN 授权失败后正确显示为关闭状态、在 Tailscale 页给出说明，并在重新开启 TUN 时再次请求授权"
+            },
+            {
+              "id": "303b5ff",
+              "scope": "profiles",
+              "text": "修复订阅脚本执行完成后配置未保存的问题"
+            },
+            {
+              "id": "e2641f0",
+              "scope": "concord",
+              "text": "修复 32 位 ARM Android 设备上的内核运行问题"
+            },
+            {
+              "id": "117c1bc",
+              "scope": "editor",
+              "text": "修复 Escape 按键与输入法输入被错误页面截获的问题"
+            },
+            {
+              "id": "3556939",
+              "scope": "dashboard",
+              "text": "修复仪表盘状态卡片在各设备上支持键盘与方向键（D-pad）操作"
+            },
+            {
+              "id": "f1192cd",
+              "scope": "core",
+              "text": "各平台内核启动失败时均显示具体失败原因"
+            }
+          ]
+        },
+        {
+          "type": "perf",
+          "entries": [
+            {
+              "id": "6f229a2",
+              "scope": "concord",
+              "text": "未发生变化的订阅资源不再重复下载"
+            },
+            {
+              "id": "aa3ad92",
+              "scope": "probes",
+              "text": "切换无关策略组时不再重复检测出口 IP"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -262,19 +262,20 @@ jobs:
           )
 
           group_titles = {
-              "breaking": "Breaking Changes",
-              "feat": "Features",
-              "fix": "Bug Fixes",
-              "perf": "Performance",
-              "revert": "Reverts",
+              "breaking": "破坏性变更",
+              "feat": "新功能",
+              "fix": "问题修复",
+              "perf": "性能优化",
+              "revert": "回退变更",
           }
           group_order = list(group_titles.keys())
 
           upstream_version = None
-          changelog_path = Path("changelog.json")
-          if changelog_path.is_file():
+          for candidate in (Path("changelog.zh.json"), Path("changelog.json")):
+              if not candidate.is_file():
+                  continue
               upstream_changelog = json.loads(
-                  changelog_path.read_text(encoding="utf-8")
+                  candidate.read_text(encoding="utf-8")
               )
               for item in upstream_changelog.get("versions", []):
                   if (
@@ -283,6 +284,8 @@ jobs:
                   ):
                       upstream_version = item
                       break
+              if upstream_version is not None:
+                  break
 
           upstream_groups = []
           if upstream_version:
